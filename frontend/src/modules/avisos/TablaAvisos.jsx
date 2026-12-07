@@ -37,6 +37,92 @@ export default function TablaAvisos({ token, onBack }) {
       fecha_cierre: 'Pendiente',
       aprobacion: 'APROBADO',
       incidencia: 'Sin Incidencia'
+    },
+
+   {
+      id: 4,
+      aviso_num: '3861',
+      asunto: 'JASMINE TRADER - SOLICITUD DE INSPECCIÓN DE BUQUE TANQUE',
+      aduana: 'ALTAMIRA',
+      area_solicitante: 'HIDROCARBUROS MARÍTIMO',
+      fecha_solicitud: '2026-11-03 03:48',
+      fecha_cierre: 'Pendiente',
+      aprobacion: 'APROBADO',
+      incidencia: 'Sin Incidencia'
+    },
+
+
+   {
+      id: 5,
+      aviso_num: '3861',
+      asunto: 'JASMINE TRADER - SOLICITUD DE INSPECCIÓN DE BUQUE TANQUE',
+      aduana: 'ALTAMIRA',
+      area_solicitante: 'HIDROCARBUROS MARÍTIMO',
+      fecha_solicitud: '2026-11-03 03:48',
+      fecha_cierre: 'Pendiente',
+      aprobacion: 'APROBADO',
+      incidencia: 'Sin Incidencia'
+    },
+
+    {
+      id: 6,
+      aviso_num: '3861',
+      asunto: 'JASMINE TRADER - SOLICITUD DE INSPECCIÓN DE BUQUE TANQUE',
+      aduana: 'ALTAMIRA',
+      area_solicitante: 'HIDROCARBUROS MARÍTIMO',
+      fecha_solicitud: '2026-11-03 03:48',
+      fecha_cierre: 'Pendiente',
+      aprobacion: 'APROBADO',
+      incidencia: 'Sin Incidencia'
+    },
+
+    {
+      id: 7,
+      aviso_num: '3862',
+      asunto: 'MONTE LEMA - SOLICITUD PARA LA ATENCIÓN DE BUQUE TANQUE',
+      aduana: 'SALINA CRUZ',
+      area_solicitante: 'HIDROCARBUROS MARÍTIMO',
+      fecha_solicitud: '2026-11-03 09:38',
+      fecha_cierre: 'Pendiente',
+      aprobacion: 'APROBADO',
+      incidencia: 'Sin Incidencia'
+    },
+   
+   
+    {
+      id: 8,
+      aviso_num: '3863',
+      asunto: 'HUNTEGAS - SOLICITUD DE INSPECCIÓN DE BUQUE TANQUE',
+      aduana: 'ALTAMIRA',
+      area_solicitante: 'HIDROCARBUROS MARÍTIMO',
+      fecha_solicitud: '2026-11-03 10:51',
+      fecha_cierre: 'Pendiente',
+      aprobacion: 'APROBADO',
+      incidencia: 'Sin Incidencia'
+    },
+
+   {
+      id: 9,
+      aviso_num: '3863',
+      asunto: 'HUNTEGAS - SOLICITUD DE INSPECCIÓN DE BUQUE TANQUE',
+      aduana: 'ALTAMIRA',
+      area_solicitante: 'HIDROCARBUROS MARÍTIMO',
+      fecha_solicitud: '2026-11-03 10:51',
+      fecha_cierre: 'Pendiente',
+      aprobacion: 'APROBADO',
+      incidencia: 'Sin Incidencia'
+    },
+
+   {
+      id: 10,
+      aviso_num: '3861',
+      asunto: 'JASMINE TRADER - SOLICITUD DE INSPECCIÓN DE BUQUE TANQUE',
+      aduana: 'ALTAMIRA',
+      area_solicitante: 'HIDROCARBUROS MARÍTIMO',
+      fecha_solicitud: '2026-11-03 03:48',
+      fecha_cierre: 'Pendiente',
+      aprobacion: 'APROBADO',
+      incidencia: 'Sin Incidencia'
     }
   ]);
 
