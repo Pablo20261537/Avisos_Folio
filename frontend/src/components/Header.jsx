@@ -94,7 +94,7 @@ function Header({ collapsed, setCollapsed, currentView, handleLogout, onNavigate
 
         <div className="flex items-center gap-2 text-xs font-medium text-gray-500">
           <span className="hover:text-gray-700 transition cursor-pointer" onClick={() => onNavigate && onNavigate('dashboard')}>
-            ALERTAS SIA
+            AVISOS FOLIO 
           </span>
           <span className="text-gray-300">/</span>
           <span className="text-gray-800 font-bold">{getViewTitle()}</span>
