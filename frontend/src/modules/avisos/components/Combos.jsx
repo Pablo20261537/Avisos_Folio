@@ -31,18 +31,79 @@ export const CustomCombo = ({
     return found ? String(found[itemLabelKey] ?? "") : String(val);
   };
 
+  useEffect(() => {
+    setInputValue(findLabelByValue(value));
+  }, [value, safeData, itemValueKey, itemLabelKey]);
+
+  const selectedLabel = findLabelByValue(value);
+
+  const filteredData = useMemo(() => {
+    const query = inputValue.trim().toLowerCase();
+    if (!query || (selectedLabel && inputValue === selectedLabel)) {
+      return safeData;
+    }
+    return safeData.filter((item) => {
+      const label =
+        typeof item === "object" && item !== null
+          ? String(item[itemLabelKey] ?? "")
+          : String(item ?? "");
+      return label.toLowerCase().includes(query);
+    });
+  }, [safeData, inputValue, selectedLabel, itemLabelKey]);
+
+  const itemToStringLabel = (item) => {
+    if (item === null || item === undefined) return "";
+    if (typeof item === "object") return String(item[itemLabelKey] ?? "");
+    return findLabelByValue(item);
+  };
+
   return (
     <Combobox
-      items={safeData} disabled={disabled} itemToStringLabel={getLabel} {...props}
+      items={filteredData}
+      disabled={disabled}
+      value={value}
+      onValueChange={(val) => {
+        setInputValue(findLabelByValue(val));
+        onValueChange?.(val);
+      }}
+      inputValue={inputValue}
+      onInputValueChange={(nextInput) => {
+        setInputValue(nextInput);
+      }}
+      itemToStringLabel={itemToStringLabel}
+      {...props}
     >
-      <ComboboxInput
-        placeholder={placeholder} disabled={disabled} className={`${ disabled? "cursor-not-allowed opacity-50 bg-gray-100": "bg-white hover:bg-gray-50"
-        }`}/>
-        
+
+      <TooltipProvider delay={250}>
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <ComboboxInput
+                placeholder={placeholder}
+                disabled={disabled}
+                className={`${
+                  disabled
+                    ? "cursor-not-allowed opacity-50 bg-gray-100"
+                    : "bg-white hover:bg-gray-50"
+                }`}
+              />
+            }
+          />
+     
+            <TooltipContent>
+              <p>{msgTooltip}</p>
+            </TooltipContent>
+          
+        </Tooltip>
+      </TooltipProvider>
+
       <ComboboxContent>
         <ComboboxEmpty>No items found</ComboboxEmpty>
         <ComboboxList>
-          {safeData.map((item, index) => { const isObj = typeof item === "object" && item !== null; const itemVal = isObj ? item[itemValueKey] : item; const itemText = isObj ? item[itemLabelKey] : item;
+          {filteredData.map((item, index) => {
+            const isObj = typeof item === "object" && item !== null;
+            const itemVal = isObj ? item[itemValueKey] : item;
+            const itemText = isObj ? item[itemLabelKey] : item;
 
             return (
               <ComboboxItem key={itemVal ?? index} value={itemVal}>
