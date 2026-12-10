@@ -220,9 +220,6 @@ export const NuevoAviso = ({
     setOpen?.(nextOpen);
   };
 
-  const handleDireccionChange = (valorSeleccionado) => {
-    setDireccion(valorSeleccionado);
-  };
 
   const handleAreaChange = (valorSeleccionado) => {
     setArea(valorSeleccionado);
@@ -244,8 +241,8 @@ export const NuevoAviso = ({
     setUsuario(valorSeleccionado);
   };
 
-  const handleDependenciaChange = (valorSeleccionado) => {
-    setDependencia(valorSeleccionado);
+  const handleDireccionChange = (valorSeleccionado) => {
+    setDireccion(valorSeleccionado);
   };
 
   const handleTipoAlertaChange = (valorSeleccionado) => {

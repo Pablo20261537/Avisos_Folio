@@ -1,51 +1,46 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect} from 'react';
 import NuevoAviso from './components/NuevoAviso';
-import { FileText, Save, RefreshCw } from 'lucide-react';
-import ProbarSubFile from './components/ProbarSubFile';
+import { FileText, Save, RefreshCw, Mail } from 'lucide-react';
+import ColumnaMensajes from './components/ColumnaMensajes';
 
 export default function TablaAvisos({ token, onBack }) {
   // Datos simulados (Mock Data) para visualizar la interfaz sin errores de compilación
-  const [data] = useState([
-    {
-      id: 1,
-      aviso_num: '3863',
-      asunto: 'HUNTEGAS - SOLICITUD DE INSPECCIÓN DE BUQUE TANQUE',
-      aduana: 'ALTAMIRA',
-      area_solicitante: 'HIDROCARBUROS MARÍTIMO',
-      fecha_solicitud: '2026-11-03 10:51',
-      fecha_cierre: 'Pendiente',
-      aprobacion: 'APROBADO',
-      incidencia: 'Sin Incidencia'
-    },
-    {
-      id: 2,
-      aviso_num: '3862',
-      asunto: 'MONTE LEMA - SOLICITUD PARA LA ATENCIÓN DE BUQUE TANQUE',
-      aduana: 'SALINA CRUZ',
-      area_solicitante: 'HIDROCARBUROS MARÍTIMO',
-      fecha_solicitud: '2026-11-03 09:38',
-      fecha_cierre: 'Pendiente',
-      aprobacion: 'APROBADO',
-      incidencia: 'Sin Incidencia'
-    },
-    {
-      id: 3,
-      aviso_num: '3861',
-      asunto: 'JASMINE TRADER - SOLICITUD DE INSPECCIÓN DE BUQUE TANQUE',
-      aduana: 'ALTAMIRA',
-      area_solicitante: 'HIDROCARBUROS MARÍTIMO',
-      fecha_solicitud: '2026-11-03 03:48',
-      fecha_cierre: 'Pendiente',
-      aprobacion: 'APROBADO',
-      incidencia: 'Sin Incidencia'
-    }
-  ]);
+  const API_URL = 'http://localhost:8001'; // Si corres uvicorn en otro puerto (ej. 8001), cámbialo aquí
+  const [data, setData] = useState([]);
 
+  const cargarAvisos = async () => {
+    try {
+      const res = await fetch(`${API_URL}/avisos/`);
+      if (!res.ok) return;
+      const json = await res.json();
+      setData(json);
+    } catch (err) {
+      console.error('Error cargando avisos:', err);
+    }
+  };
+
+  useEffect(() => {
+    cargarAvisos();
+  }, []);
   const [searchTerm, setSearchTerm] = useState('');
   
   // Estado para controlar qué aviso tiene el chat abierto
   const [selectedChatAviso, setSelectedChatAviso] = useState(null);
   
+
+const handleAbrirChat = async (row) => {
+    setSelectedChatAviso(row);
+    try {
+      await fetch(`${API_URL}/avisos/${row.id}/mensajes/leer`, {
+        method: 'POST',
+      });
+      cargarAvisos();
+    } catch (err) {
+      console.error('Error al marcar mensajes como leídos:', err);
+    }
+  };
+
+
   // Estado para los mensajes del chat activo
   const [chatMessages, setChatMessages] = useState([
     { id: 1, sender: 'Sistema', text: 'Bienvenido al hilo de atención del aviso.', time: '10:52 AM', isMe: false },
@@ -177,13 +172,16 @@ export default function TablaAvisos({ token, onBack }) {
                         </button>
                       </td>
                       <td className="p-3.5 text-center">
-                        <button
-                          onClick={() => setSelectedChatAviso(row)}
-                          className="bg-[#0b3c29] text-white p-2 rounded hover:bg-[#07281b] transition shadow-sm cursor-pointer"
-                          title="Abrir Chat"
-                        >
-                          ✉️
-                        </button>
+                        <div className="flex items-center justify-center gap-2">
+                          <ColumnaMensajes estadoMensajes={row.estado_mensajes} />
+                          <button
+                            onClick={() => handleAbrirChat(row)}
+                            className="bg-[#0b3c29] text-white p-2 rounded hover:bg-[#07281b] transition shadow-sm cursor-pointer"
+                            title="Abrir Chat"
+                          >
+                            <Mail size={16} />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))
