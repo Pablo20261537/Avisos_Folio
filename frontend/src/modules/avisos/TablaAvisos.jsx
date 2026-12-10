@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import NuevoAviso from './components/NuevoAviso';
 import { FileText, Save, RefreshCw } from 'lucide-react';
+import ProbarSubFile from './components/ProbarSubFile';
 
 export default function TablaAvisos({ token, onBack }) {
   // Datos simulados (Mock Data) para visualizar la interfaz sin errores de compilación
@@ -94,7 +95,8 @@ export default function TablaAvisos({ token, onBack }) {
       <div className="p-6 bg-white rounded-2xl shadow-md border border-gray-200">
         {/* Barra superior: Botón Nuevo Aviso y Buscador */}
         <div className="flex justify-between items-center mb-6">
-          <NuevoAviso />
+          {/* <NuevoAviso /> */}
+          <ProbarSubFile/>
           
           <input
             type="text"

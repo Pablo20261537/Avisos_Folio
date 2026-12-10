@@ -4,8 +4,12 @@ from rest_framework.response import Response
 from django.contrib.auth import authenticate, login, logout
 from rest_framework.authtoken.models import Token
 import requests
-
+from pathlib import Path
+from django.core.files.storage import FileSystemStorage
+from rest_framework import status, viewsets
 #from inertia import render
+
+EXTENSIONES_IMAGEN = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".tif", ".tiff",".jfif"}
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
@@ -39,6 +43,21 @@ def api_dashboard(request):
 from rest_framework import viewsets
 from .models import Alerta
 from .serializers import AlertaSerializer
+from imagekit import ImageSpec
+from pilkit.processors import ResizeToFit
+from django.core.files.base import ContentFile
+from PIL import UnidentifiedImageError
+
+
+class MiniaturaSpec(ImageSpec):
+    processors = [ResizeToFit(500,500)]
+    format ="JPEG"
+    options = {"quality": 95}
+
+def es_posible_imagen(archivo) ->bool:
+    content_type = (getattr(archivo,"content_type", "") or "").lower()
+    ext = Path(archivo.name).suffix.lower()
+    return content_type.startswith("image/") or ext in EXTENSIONES_IMAGEN
 
 class AlertaViewSet(viewsets.ModelViewSet):
     queryset = Alerta.objects.all().order_by('-fecha_creacion')
@@ -72,6 +91,66 @@ class AlertaViewSet(viewsets.ModelViewSet):
     def alertas_x_aduana(self, request, clave_aduana_3= None):
         endpoint = f"alertas_aduana/{clave_aduana_3}"
         return self._llamar_fastapi(endpoint)
+    
+    #¨###POST
+    @action(detail=False, methods=['post'], url_path='subir_archivos')
+    def subir_archivos(self,request):
+        archivos = request.FILES.getlist('archivos')
+        if not archivos:
+            return Response(
+                {"error": "No se recibieron archivos"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        destino = Path(r"C:\Users\PabloEduardoGarridoO\OneDrive - Agencia Nacional de Aduanas de México\Documentos\Pruebas img avisos")
+        destino.mkdir(parents=True, exist_ok=True)
+        thumbs_dir = destino / "thumbs"
+
+        fs= FileSystemStorage(location=str(destino))
+        fs_thumbs = FileSystemStorage(location=str(thumbs_dir))
+        # guardados = [fs.save(archivo.name,archivo) for archivo in archivos]
+        guardados = []
+
+        for archivo in archivos:
+            nombre_original = fs.save(archivo.name,archivo)
+            miniatura_guardada = None
+            nota_miniatura = None
+
+            if es_posible_imagen(archivo):
+                thumbs_dir.mkdir(parents=True,exist_ok=True)
+                archivo.seek(0)
+
+                try:
+                    spec = MiniaturaSpec(source=archivo)
+                    imagen_procesada = spec.generate()
+                    contenido_thumb = imagen_procesada.read()
+
+                    nombre_base = Path(nombre_original).stem
+                    nombre_thumb = fs_thumbs.save(
+                        f"{nombre_base}_thumb.jpg",
+                        ContentFile(contenido_thumb))
+
+                    miniatura_guardada = f"thumbs/{nombre_thumb}"
+
+                except UnidentifiedImageError:
+                    nota_miniatura = "No se pudo generar miniatura, archivo no reconocido como imagen valida"
+                except Exception as exc:
+                    nota_miniatura= f"Error al generar miniatura: {exc}"
+
+                item= {
+                    "original": nombre_original,
+                    "miniatura" : miniatura_guardada,
+                }
+
+                if nota_miniatura:
+                    item["nota_miniatura"] = nota_miniatura
+
+                guardados.append(item)
+
+        return Response(
+            {"guardados": guardados},
+            status=status.HTTP_201_CREATED,
+        )
 
 # class AlertaViewSet(viewsets.ModelViewSet):
 #     queryset = Alerta.objects.all().order_by('-fecha_creacion')

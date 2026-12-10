@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   Dialog,
   DialogContent,
@@ -8,89 +8,204 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Input } from "@base-ui/react";
 import { Badge } from "@/components/ui/badge";
 import CustomCombo from "./Combos";
-import FileDropZone from "./FileDropZone";
-import TextEditor from "@/components/TextEditor";
-import machote from "../../detalles_aviso/components/Machote.json";
 
-const INITIAL_ASUNTO = "Guia area de tipo: ";
+function resolverValorCombo(lista, idValor, textoValor, idKey, labelKey = "nombre") {
+  if (!Array.isArray(lista) || lista.length === 0) return null;
 
-const data = [
-  { id: "1", nombre: "data1" },
-  { id: "2", nombre: "data2" },
-  { id: "3", nombre: "data3" },
-];
+  if (idValor !== undefined && idValor !== null && idValor !== "") {
+    const porId = lista.find((item) => String(item[idKey]) === String(idValor));
+    if (porId) return porId[idKey];
+  }
 
-export const NuevoAviso = () => {
-const[dependenciaList,setDependenciaList] = useState([]);
-const[dependencia,setDependencia] = useState(null);
+  if (textoValor) {
+    const limpio = String(textoValor).trim().toLowerCase();
+    const porTexto = lista.find(
+      (item) => String(item[labelKey] ?? "").trim().toLowerCase() === limpio
+    );
+    if (porTexto) return porTexto[idKey];
+  }
 
-  const [open, setOpen] = useState(false);
-  const [resetKey, setResetKey] = useState(0);
+  return null;
+}
 
+export const NuevoAviso = ({
+  open: openExterno,
+  onOpenChange: onOpenChangeExterno,
+  registroEditar = null,
+}) => {
+  const [openInterno, setOpenInterno] = useState(false);
+
+  const esControlado = openExterno !== undefined;
+  const open = esControlado ? openExterno : openInterno;
+  const setOpen = esControlado ? onOpenChangeExterno : setOpenInterno;
+
+  // 1. Dirección
+  const [direccionList, setDireccionList] = useState([]);
+  const [direccion, setDireccion] = useState(null);
+
+  // 2. Área
+  const [areaList, setAreaList] = useState([]);
   const [area, setArea] = useState(null);
-  const [areaList, setAreaList] = useState(null);
 
-  const [usuarioS, setUsuarioS] = useState(null);
-  const [usuarioSList, setUsuarioSList] = useState(null);
+  // 3. Usuario
+  const [usuarioList, setUsuarioList] = useState([]);
+  const [usuario, setUsuario] = useState(null);
 
-  const [tipoAduana, setTipoAduana] = useState(null);
-  const [tipoAduanaList, setTipoAduanaList] = useState(null);
+  // 4. Dependencia
+  const [dependenciaList, setDependenciaList] = useState([]);
+  const [dependencia, setDependencia] = useState(null);
 
-  const [tipoEvento, setTipoEvento] = useState(null);
-  const [tipoEventoList, setTipoEventoList] = useState(null);
-
-  const [aduana, setAduana] = useState(null);
-  const [aduanaList, setAduanaList] = useState(null);
-
+  // 5. Tipo de Alerta
+  const [tipoAlertaList, setTipoAlertaList] = useState([]);
   const [tipoAlerta, setTipoAlerta] = useState(null);
-  const [tipoAlertaList, setTipoAlertaList] = useState(null);
 
-  const [asunto, setAsunto] = useState(INITIAL_ASUNTO);
+  // 6. Tipo de riesgo
+  const [tipoRiesgoList, setTipoRiesgoList] = useState([]);
+  const [tipoRiesgo, setTipoRiesgo] = useState(null);
 
- useEffect(() => {
-  fetch('http://localhost:8000/api/avisos/', {
-    // headers: {
-    //   'Authorization': `Token ${token}` // Usando el token que guardó en el login
-    // }
-  })
-  .then(res => res.json())
-  .then(dataR => {
-    // React usa los datos a su antojo
-    console.log("Hi-->", dataR)
-    // setDependenciaList(dataR.dependencias);
-    setDependenciaList(Array.isArray(dataR.dependencias) ? dataR.dependencias : []);
-    setAreaList(dataR.areas);
-    setTipoAduanaList(dataR.tipo_aduana);
-    setTipoEventoList(dataR.eventos);
+  // 7. Aduana
+  const [aduanaList, setAduanaList] = useState([]);
+  const [aduana, setAduana] = useState(null);
 
-  });
-}, []);
+  useEffect(() => {
+    fetch("http://localhost:8000/api/avisos/")
+      .then((res) => res.json())
+      .then((dataR) => {
+        console.log("Hi-->", dataR);
+        setDireccionList(Array.isArray(dataR.direcciones) ? dataR.direcciones : []);
+        setAreaList(Array.isArray(dataR.areas) ? dataR.areas : []);
+        setDependenciaList(Array.isArray(dataR.dependencias) ? dataR.dependencias : []);
+        setTipoAlertaList(Array.isArray(dataR.tipos_alerta) ? dataR.tipos_alerta : []);
+        setTipoRiesgoList(Array.isArray(dataR.tipos_riesgo) ? dataR.tipos_riesgo : []);
+        setAduanaList(Array.isArray(dataR.aduanas) ? dataR.aduanas : []);
+      })
+      .catch((err) => console.error("Error cargando catálogos de avisos:", err));
+  }, []);
 
-  const resetForm = () => {
-    setDependencia(null);
+  const resetForm = useCallback(() => {
+    setDireccion(null);
     setArea(null);
-    setUsuarioS(null);
-    setUsuarioSList(null);
+    setUsuario(null);
+    setUsuarioList([]);
 
-    setTipoAduana(null);
-    setAduana(null);
-    setAduanaList(null);
-
+    setDependencia(null);
     setTipoAlerta(null);
-    setTipoAlertaList(null);
+    setTipoRiesgo(null);
+    setAduana(null);
+  }, []);
 
-    setTipoEvento(null);
-    setAsunto(INITIAL_ASUNTO);
+  useEffect(() => {
+    if (!open) return;
 
-    setResetKey((prev) => prev + 1);
-  };
+    if (!registroEditar) {
+      resetForm();
+      return;
+    }
+
+    let cancelado = false;
+
+    const precargarEdicion = async () => {
+      const dirVal = resolverValorCombo(
+        direccionList,
+        registroEditar.id_direccion,
+        registroEditar.direccion_nombre,
+        "id_direccion",
+        "nombre"
+      );
+      if (!cancelado) setDireccion(dirVal);
+
+      const depVal = resolverValorCombo(
+        dependenciaList,
+        registroEditar.id_dependencia,
+        registroEditar.dependencia_nombre,
+        "id_dependencia",
+        "nombre"
+      );
+      if (!cancelado) setDependencia(depVal);
+
+      const alertaVal = resolverValorCombo(
+        tipoAlertaList,
+        registroEditar.id_tipo_alerta ?? registroEditar.id_alerta,
+        registroEditar.alerta_nombre,
+        "id_tipo_alerta",
+        "tipo_alerta"
+      );
+      if (!cancelado) setTipoAlerta(alertaVal);
+
+      const riesgoVal = resolverValorCombo(
+        tipoRiesgoList,
+        registroEditar.id_tipo_riesgo ?? registroEditar.id_riesgo,
+        registroEditar.riesgo_nombre,
+        "id_tipo_riesgo",
+        "tipo_riesgo"
+      );
+      if (!cancelado) setTipoRiesgo(riesgoVal);
+
+      const aduanaVal = resolverValorCombo(
+        aduanaList,
+        registroEditar.id_aduana ?? registroEditar.clave_aduana_3,
+        registroEditar.aduana_nombre,
+        "clave_aduana_3",
+        "nombre_corto"
+      );
+      if (!cancelado) setAduana(aduanaVal);
+
+      const areaVal = resolverValorCombo(
+        areaList,
+        registroEditar.id_area,
+        registroEditar.area_nombre,
+        "id_area",
+        "nombre"
+      );
+      if (!cancelado) setArea(areaVal);
+
+      if (areaVal) {
+        try {
+          const resU = await fetch(
+            `http://localhost:8000/api/avisos/usuarios_area/${areaVal}/`
+          );
+          const dataU = await resU.json();
+          if (cancelado) return;
+
+          const listaU = Array.isArray(dataU) ? dataU : [];
+          setUsuarioList(listaU);
+
+          const usuarioVal = resolverValorCombo(
+            listaU,
+            registroEditar.id_usuario ?? registroEditar.id_usuario_s,
+            registroEditar.usuario_nombre,
+            "id_usuario",
+            "nombre_completo"
+          );
+          setUsuario(usuarioVal);
+        } catch (err) {
+          console.error("Error cargando usuarios del área:", err);
+        }
+      }
+    };
+
+    precargarEdicion();
+
+    return () => {
+      cancelado = true;
+    };
+  }, [
+    open,
+    registroEditar,
+    direccionList,
+    areaList,
+    dependenciaList,
+    tipoAlertaList,
+    tipoRiesgoList,
+    aduanaList,
+    resetForm,
+  ]);
 
   const handleResetAndClose = () => {
     resetForm();
-    setOpen(false);
+    setOpen?.(false);
   };
 
   // Bloquea cierre por clic fuera o Escape; permite cierre desde la X
@@ -102,60 +217,62 @@ const[dependencia,setDependencia] = useState(null);
       }
       resetForm();
     }
-    setOpen(nextOpen);
+    setOpen?.(nextOpen);
+  };
+
+  const handleDireccionChange = (valorSeleccionado) => {
+    setDireccion(valorSeleccionado);
+  };
+
+  const handleAreaChange = (valorSeleccionado) => {
+    setArea(valorSeleccionado);
+    setUsuario(null);
+    if (!valorSeleccionado) {
+      setUsuarioList([]);
+      return;
+    }
+    fetch(`http://localhost:8000/api/avisos/usuarios_area/${valorSeleccionado}/`)
+      .then((res) => res.json())
+      .then((dataU) => {
+        console.log("usuarios --> ", dataU);
+        setUsuarioList(Array.isArray(dataU) ? dataU : []);
+      })
+      .catch((err) => console.error("Error cargando usuarios:", err));
+  };
+
+  const handleUsuarioChange = (valorSeleccionado) => {
+    setUsuario(valorSeleccionado);
   };
 
   const handleDependenciaChange = (valorSeleccionado) => {
     setDependencia(valorSeleccionado);
   };
 
-  const handleAreaChange = (valorSeleccionado) => {
-    setArea(valorSeleccionado);
-    setUsuarioS(null);
-    fetch(`http://localhost:8000/api/avisos/usuarios_area/${valorSeleccionado}/`)
-      .then((res) => res.json())
-      .then((dataU) => {
-        setUsuarioSList(dataU);
-      });
-  };
-
-  const handleTipoAduanaChange = (valorSeleccionado) => {
-    setTipoAduana(valorSeleccionado);
-    setAduana(null);
-    setTipoAlerta(null);
-    setTipoAlertaList(null);
-    fetch(`http://localhost:8000/api/avisos/aduanas_x_tipo/${valorSeleccionado}/`)
-      .then((res) => res.json())
-      .then((dataAd_T) => {
-        setAduanaList(dataAd_T);
-      });
-  };
-
-  const handleTipoEventoChange = (valorSeleccionado) => {
-    setTipoEvento(valorSeleccionado);
-  };
-
-  const handleAduanaChange = (valorSeleccionado) => {
-    setAduana(valorSeleccionado);
-    setTipoAlerta(null);
-    fetch(`http://localhost:8000/api/avisos/alertas_aduana/${valorSeleccionado}/`)
-      .then((res) => res.json())
-      .then((dataAL_d) => {
-        setTipoAlertaList(dataAL_d);
-      });
-  };
-
   const handleTipoAlertaChange = (valorSeleccionado) => {
     setTipoAlerta(valorSeleccionado);
   };
 
-  const handleUsuarioSChange = (valorSeleccionado) => {
-    setUsuarioS(valorSeleccionado);
+  const handleTipoRiesgoChange = (valorSeleccionado) => {
+    setTipoRiesgo(valorSeleccionado);
+  };
+
+  const handleAduanaChange = (valorSeleccionado) => {
+    setAduana(valorSeleccionado);
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    // Aquí envías los datos al backend...
+    const payload = {
+      direccion,
+      area,
+      usuario,
+      dependencia,
+      tipoAlerta,
+      tipoRiesgo,
+      aduana,
+    };
+    console.log("Payload a enviar -->", payload);
+    // Aquí envías payload al backend...
     handleResetAndClose();
   };
 
@@ -183,55 +300,87 @@ const[dependencia,setDependencia] = useState(null);
             </DialogTitle>
           </DialogHeader>
 
-        <div>           
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 py-4">
-            <CustomCombo data={Array.isArray(dependenciaList) ? dependenciaList : []} placeholder={"Selecciona dependencial del solicitante"} value={dependencia}
-             onValueChange={(itemsSeleccionado) => {
-              handleDependenciaChange(itemsSeleccionado)
-             }} itemValueKey="id_dependencia" itemLabelKey="nombre" msgTooltip = "Selecciona la dependencia"/>
+          <div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 py-4">
+              {/* 1. Dirección */}
+              <CustomCombo
+                data={direccionList}
+                placeholder="Selecciona la dirección"
+                value={direccion}
+                onValueChange={handleDireccionChange}
+                itemValueKey="id_direccion"
+                itemLabelKey="nombre"
+                msgTooltip="Selecciona la dirección"
+              />
 
-            <CustomCombo  data={Array.isArray(areaList) ? areaList : []} placeholder={"Selecciona área del solicitante"} value={area} 
-              onValueChange={(itemsSeleccionado) => {
-              handleAreaChange(itemsSeleccionado)
-             }} itemValueKey="id_area" itemLabelKey="nombre"  msgTooltip = "Selecciona área del solicitante"/>
+              {/* 2. Área */}
+              <CustomCombo
+                data={areaList}
+                placeholder="Selecciona el área"
+                value={area}
+                onValueChange={handleAreaChange}
+                itemValueKey="id_area"
+                itemLabelKey="nombre"
+                msgTooltip="Selecciona el área"
+              />
 
-            <CustomCombo data={Array.isArray(usuarioSList) ? usuarioSList : []} placeholder={"Selecciona el usuario solicitante"} disabled={!area}
-            value={usuarioS} onValueChange={(itemsSeleccionado) => {
-              handleUsuarioSChange(itemsSeleccionado)
-            }} itemValueKey="id_usuario" itemLabelKey="nombre_completo"  msgTooltip = "Selecciona usuario solicitante"/>
+              {/* 3. Usuario */}
+              <CustomCombo
+                data={usuarioList}
+                placeholder="Selecciona el usuario"
+                disabled={!area}
+                value={usuario}
+                onValueChange={handleUsuarioChange}
+                itemValueKey="id_usuario"
+                itemLabelKey="nombre_completo"
+                msgTooltip="Selecciona el usuario"
+              />
 
-            <CustomCombo  data={Array.isArray(tipoAduanaList) ? tipoAduanaList : []} placeholder={"Selecciona tipo(s) de aduana"} value={tipoAduana} 
-              onValueChange={(itemsSeleccionado) => {
-              handleTipoAduanaChange(itemsSeleccionado)
-             }} itemValueKey="id_tipo_aduana" itemLabelKey="tipo_aduana"   msgTooltip = "Selecciona tipo de aduana"  />
+              {/* 4. Dependencia */}
+              <CustomCombo
+                data={dependenciaList}
+                placeholder="Selecciona la dependencia"
+                value={dependencia}
+                onValueChange={handleDependenciaChange}
+                itemValueKey="id_dependencia"
+                itemLabelKey="nombre"
+                msgTooltip="Selecciona la dependencia"
+              />
 
-            <CustomCombo data={Array.isArray(aduanaList) ? aduanaList : []}  placeholder={"Selecciona la(s) Aduana(s)"} value={aduana} 
-           onValueChange={(itemsSeleccionado) => {
-              handleAduanaChange(itemsSeleccionado)
-             }} itemValueKey="clave_aduana_3" itemLabelKey="nombre_corto" disabled={!tipoAduana} msgTooltip = "Selecciona las aduanas" />
+              {/* 5. Tipo de Alerta */}
+              <CustomCombo
+                data={tipoAlertaList}
+                placeholder="Selecciona el tipo de alerta"
+                value={tipoAlerta}
+                onValueChange={handleTipoAlertaChange}
+                itemValueKey="id_tipo_alerta"
+                itemLabelKey="tipo_alerta"
+                msgTooltip="Selecciona el tipo de alerta"
+              />
 
-            <CustomCombo data={Array.isArray(tipoAlertaList) ? tipoAlertaList : []} placeholder={"Selecciona el tipo(s) de alerta"} value={tipoAlerta} 
-            onValueChange={(itemsSeleccionado) => {
-              handleTipoAlertaChange(itemsSeleccionado)
-             }} itemValueKey="id_relacion" itemLabelKey="tipo_alerta" disabled={!tipoAduana}  msgTooltip = "Selecciona tipo de alerta" />
+              {/* 6. Tipo de riesgo */}
+              <CustomCombo
+                data={tipoRiesgoList}
+                placeholder="Selecciona el tipo de riesgo"
+                value={tipoRiesgo}
+                onValueChange={handleTipoRiesgoChange}
+                itemValueKey="id_tipo_riesgo"
+                itemLabelKey="tipo_riesgo"
+                msgTooltip="Selecciona el tipo de riesgo"
+              />
 
-            <CustomCombo data={data} placeholder={"Selecciona los usuarios de Aduana"} disabled={!aduana && !tipoAlerta}  msgTooltip = "Selecciona los usuarios de Aduana" />
-
-            <CustomCombo  data={Array.isArray(tipoEventoList) ? tipoEventoList : []} placeholder={"Selecciona el tipo de evento"} value={tipoEvento}
-              onValueChange={(itemsSeleccionado) => {
-              handleTipoEventoChange(itemsSeleccionado)
-             }} itemValueKey="id_tipo_evento" itemLabelKey="tipo_evento"  msgTooltip = "Selcciona tipo de evento" />
-             
-        </div>
-            <Input name="name" defaultValue="Guia area de tipo: " placeholder="Asunto" className=" w-full py-1 border-b-3 border-gray-400 outline-none"/>
-        </div> 
-
-        
-        {/* <Textarea className="h-32" placeholder="Aqui deberia ir el editor de texto"/> */}
-            <TextEditor value={machote.contenidoHtml}/>
-            <br></br>
-        <FileDropZone />
-
+              {/* 7. Aduana */}
+              <CustomCombo
+                data={aduanaList}
+                placeholder="Selecciona la aduana"
+                value={aduana}
+                onValueChange={handleAduanaChange}
+                itemValueKey="clave_aduana_3"
+                itemLabelKey="nombre_corto"
+                msgTooltip="Selecciona la aduana"
+              />
+            </div>
+          </div>
 
           <DialogFooter>
             <Button
