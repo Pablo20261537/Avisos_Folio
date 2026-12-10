@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import {
   Combobox,
   ComboboxInput,
@@ -7,27 +7,37 @@ import {
   ComboboxList,
   ComboboxItem,
 } from "@/components/ui/combobox";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 export const CustomCombo = ({
   data,
   placeholder,
   disabled,
+  value,
+  onValueChange,
   itemValueKey = "id",
   itemLabelKey = "nombre",
+  msgTooltip,
   ...props
 }) => {
-  const safeData = Array.isArray(data) ? data : [];
+  const safeData = useMemo(() => (Array.isArray(data) ? data : []), [data]);
+  const [inputValue, setInputValue] = useState("");
 
-  // Convierte el ID guardado (ej. 3) al texto visible (ej. "CABINA")
-  const getLabel = (val) => {
+  const findLabelByValue = (val) => {
     if (val === null || val === undefined || val === "") return "";
     if (typeof val === "object") return String(val[itemLabelKey] ?? "");
 
     const found = safeData.find(
-      (item) => typeof item === "object" && item !== null &&
+      (item) =>
+        typeof item === "object" &&
+        item !== null &&
         String(item[itemValueKey]) === String(val)
     );
-
     return found ? String(found[itemLabelKey] ?? "") : String(val);
   };
 
