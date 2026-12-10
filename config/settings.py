@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     'rest_framework.authtoken',
     'corsheaders',
     'cuentas',
+    'imagekit',
 ]
 
 MIDDLEWARE = [
@@ -60,7 +61,7 @@ MIDDLEWARE = [
 ]
 
 ROOT_URLCONF = 'config.urls'
-
+MEDIA_ROOT = BASE_DIR / "media"
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
@@ -87,7 +88,7 @@ DATABASES = {
         "ENGINE": "django.db.backends.postgresql",
         "NAME": "lab_django",          # El nombre de la base de datos que creaste
         "USER": "postgres",                # Tu usuario de PostgreSQL (por defecto es postgres)
-        "PASSWORD": "anam2026",       # La contraseña que configuraste en PostgreSQL
+        "PASSWORD": "12345",       # La contraseña que configuraste en PostgreSQL
         "HOST": "localhost",
         "PORT": "5432",
     }

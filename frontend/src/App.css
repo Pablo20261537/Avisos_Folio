@@ -182,3 +182,8 @@
     border-right-color: var(--border);
   }
 }
+
+.PhotoView-Portal .PhotoView-Slider__clean img {
+  rotate: var(--rotate, 0deg);
+  transition: rotate 0.2s ease;
+}

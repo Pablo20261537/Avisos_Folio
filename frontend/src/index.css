@@ -226,3 +226,8 @@ body {
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
 }
+
+.PhotoView-Portal .PhotoView-Slider__clean img {
+  rotate: var(--rotate, 0deg);
+  transition: rotate 0.2s ease;
+}
