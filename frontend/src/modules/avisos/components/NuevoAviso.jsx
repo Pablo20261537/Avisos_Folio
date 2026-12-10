@@ -241,6 +241,11 @@ export const NuevoAviso = ({
     setUsuario(valorSeleccionado);
   };
 
+
+  const handleDependenciaChange = (valorSeleccionado) => {
+    setDependencia(valorSeleccionado);
+  };
+
   const handleDireccionChange = (valorSeleccionado) => {
     setDireccion(valorSeleccionado);
   };
