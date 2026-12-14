@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import CustomCombo from "./Combos";
+import CustomCombo from "./AvfCombos";
 
 function resolverValorCombo(lista, idValor, textoValor, idKey, labelKey = "nombre") {
   if (!Array.isArray(lista) || lista.length === 0) return null;
@@ -30,7 +30,7 @@ function resolverValorCombo(lista, idValor, textoValor, idKey, labelKey = "nombr
   return null;
 }
 
-export const NuevoAviso = ({
+export const AvfNuevoAviso = ({
   open: openExterno,
   onOpenChange: onOpenChangeExterno,
   registroEditar = null,
@@ -228,7 +228,7 @@ export const NuevoAviso = ({
       setUsuarioList([]);
       return;
     }
-    fetch(`http://localhost:8000/api/avisos/usuarios_area/${valorSeleccionado}/`)
+    fetch(`http://localhost:8001/api/avisos/usuarios_area/${valorSeleccionado}/`)
       .then((res) => res.json())
       .then((dataU) => {
         console.log("usuarios --> ", dataU);
@@ -403,4 +403,4 @@ export const NuevoAviso = ({
   );
 };
 
-export default NuevoAviso;
+export default AvfNuevoAviso;

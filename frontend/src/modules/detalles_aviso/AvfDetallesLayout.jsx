@@ -1,5 +1,5 @@
 import React from 'react';
-import AvisoAccordion from './components/AvisoAccordion';
+import AvisoAccordion from './components/AvfAvisoAccordion';
 
 export const DetallesLayout = ({ avisoId = "3836", onBack }) => {
   return (

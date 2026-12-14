@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import FileDropZone from "./FileDropZone";
+import FileDropZone from "./AvfFileDropZone";
 
 import {
   TransformWrapper,
@@ -19,7 +19,7 @@ import {
 } from "react-zoom-pan-pinch";
 import { RotateCw, ZoomIn, ZoomOut, RotateCcw } from "lucide-react";
 
-const API_URL = "http://localhost:8000/api/avisos/subir_archivos/";
+const API_URL = "http://localhost:8001/api/avisos/subir_archivos/";
 
 function getCookie(name) {
   const match = document.cookie.match(new RegExp(`(^| )${name}=([^;]+)`));
@@ -193,7 +193,7 @@ export const ProbarSubFile = ({
                 Haz clic en la imagen para abrir el visor
               </p>
               <img
-                src="/Alerta_92918_20261208_zwgREWD0JPdV3nAB_lvPPtAj_thumb.jpg"
+                src="/Gemini_Generated_Image_jo2yp5jo2yp5jo2y_thumb.jpg"
                 alt="Vista previa"
                 onClick={() => setVisorAbierto(true)}
                 className="max-h-48 rounded-md object-contain border cursor-zoom-in hover:opacity-90 transition"
@@ -261,7 +261,7 @@ export const ProbarSubFile = ({
                   /> */}
 
                      <img
-                    src="/Alerta_92918_20261208_zwgREWD0JPdV3nAB_lvPPtAj_thumb.jpg"
+                    src="/Gemini_Generated_Image_jo2yp5jo2yp5jo2y_thumb.jpg"
                     alt="Vista ampliada"
                     style={{ transform: `rotate(${rotate}deg)` }}
                     className="max-h-80 max-w-full object-contain transition-transform duration-150 select-none"

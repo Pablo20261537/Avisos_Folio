@@ -22,7 +22,7 @@ const SEMAFORO_STYLES = {
   },
 };
 
-export const ColumnaMensajes = ({ estadoMensajes }) => {
+export const AvfColumnaMensajes = ({ estadoMensajes }) => {
   if (!estadoMensajes) return null;
 
   const {
@@ -71,4 +71,4 @@ export const ColumnaMensajes = ({ estadoMensajes }) => {
   );
 };
 
-export default ColumnaMensajes;
+export default AvfColumnaMensajes;

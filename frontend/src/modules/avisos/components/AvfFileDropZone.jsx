@@ -3,7 +3,7 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { UploadCloud,FileText,X } from 'lucide-react';
 
-export const FileDropZone = ({onFilesChange}) => {
+export const AvfFileDropZone = ({onFilesChange}) => {
 const [files,setFiles] = useState([]);
 const [isDragging, setIsDragging] = useState(false);
 const fileInputRef = useRef(null);
@@ -122,4 +122,4 @@ const onCardClick = () =>{
   );
 };
 
-export default FileDropZone;
+export default AvfFileDropZone;

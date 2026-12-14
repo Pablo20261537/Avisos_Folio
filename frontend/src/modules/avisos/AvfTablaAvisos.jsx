@@ -1,8 +1,8 @@
 import React, { useState, useEffect} from 'react';
-import NuevoAviso from './components/NuevoAviso';
+import NuevoAviso from './components/AvfNuevoAviso';
 import { FileText, Save, RefreshCw, Mail } from 'lucide-react';
-import ColumnaMensajes from './components/ColumnaMensajes';
-import ProbarSubFile from './components/ProbarSubFile';
+import ColumnaMensajes from './components/AvfColumnaMensajes';
+import ProbarSubFile from './components/AvfProbarSubFile';
 
 export default function TablaAvisos({ token, onBack }) {
   // Datos simulados (Mock Data) para visualizar la interfaz sin errores de compilación
@@ -28,42 +28,70 @@ export default function TablaAvisos({ token, onBack }) {
   // Estado para controlar qué aviso tiene el chat abierto
   const [selectedChatAviso, setSelectedChatAviso] = useState(null);
   
+  // Estado para los mensajes del chat activo
+  const [chatMessages, setChatMessages] = useState([]);
+  const [loadingMessages, setLoadingMessages] = useState(false);
+  const [newMessage, setNewMessage] = useState('');
 
-const handleAbrirChat = async (row) => {
+  // Consulta los mensajes reales del aviso en la BD
+  const cargarMensajesAviso = async (idAviso) => {
+    setLoadingMessages(true);
+    try {
+      const res = await fetch(`${API_URL}/avisos/${idAviso}/mensajes`);
+      if (!res.ok) return;
+      const rows = await res.json();
+      setChatMessages(
+        rows.map(m => ({
+          id: m.id,
+          sender: m.autor || 'Usuario',
+          text: m.mensaje || '',
+          time: m.fecha || '',
+          isMe: String(m.id_usuario_alta || '') === '1',
+        }))
+      );
+    } catch (err) {
+      console.error('Error cargando mensajes del chat:', err);
+    } finally {
+      setLoadingMessages(false);
+    }
+  };
+
+  const handleAbrirChat = async (row) => {
     setSelectedChatAviso(row);
+    setChatMessages([]);
     try {
       await fetch(`${API_URL}/avisos/${row.id}/mensajes/leer`, {
         method: 'POST',
       });
+      await cargarMensajesAviso(row.id);
       cargarAvisos();
     } catch (err) {
       console.error('Error al marcar mensajes como leídos:', err);
     }
   };
 
-
-  // Estado para los mensajes del chat activo
-  const [chatMessages, setChatMessages] = useState([
-    { id: 1, sender: 'Sistema', text: 'Bienvenido al hilo de atención del aviso.', time: '10:52 AM', isMe: false },
-    { id: 2, sender: 'Usuario', text: 'Documentación enviada para revisión.', time: '10:55 AM', isMe: true }
-  ]);
-  const [newMessage, setNewMessage] = useState('');
-
-  // Manejador para enviar un nuevo mensaje en el chat
-  const handleSendMessage = (e) => {
+  // Manejador para enviar un nuevo mensaje en el chat y guardarlo en BD
+  const handleSendMessage = async (e) => {
     e.preventDefault();
-    if (!newMessage.trim()) return;
+    if (!selectedChatAviso || !newMessage.trim()) return;
 
-    const msg = {
-      id: Date.now(),
-      sender: 'Yo',
-      text: newMessage,
-      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      isMe: true
-    };
+    try {
+      const res = await fetch(`${API_URL}/avisos/${selectedChatAviso.id}/mensajes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          mensaje: newMessage.trim(),
+          id_usuario_alta: '1',
+        }),
+      });
+      if (!res.ok) return;
 
-    setChatMessages([...chatMessages, msg]);
-    setNewMessage('');
+      setNewMessage('');
+      await cargarMensajesAviso(selectedChatAviso.id);
+      cargarAvisos();
+    } catch (err) {
+      console.error('Error enviando mensaje:', err);
+    }
   };
 
   // Filtrado en tiempo real con el buscador
@@ -92,7 +120,7 @@ const handleAbrirChat = async (row) => {
         {/* Barra superior: Botón Nuevo Aviso y Buscador */}
         <div className="flex justify-between items-center mb-6">
           <NuevoAviso />
-          {/* <ProbarSubFile/> */}
+          { <ProbarSubFile/> }
           
           <input
             type="text"
@@ -232,26 +260,32 @@ const handleAbrirChat = async (row) => {
 
             {/* Cuerpo de Mensajes */}
             <div className="flex-1 p-4 overflow-y-auto space-y-3 bg-gray-50 text-xs">
-              {chatMessages.map(msg => (
-                <div
-                  key={msg.id}
-                  className={`flex flex-col ${msg.isMe ? 'items-end' : 'items-start'}`}
-                >
-                  <span className="text-[10px] text-gray-400 mb-0.5">{msg.sender}</span>
+              {loadingMessages ? (
+                <p className="text-center text-gray-400">Cargando mensajes...</p>
+              ) : chatMessages.length === 0 ? (
+                <p className="text-center text-gray-400">Sin mensajes en este aviso.</p>
+              ) : (
+                chatMessages.map(msg => (
                   <div
-                    className={`max-w-[80%] rounded-2xl px-3.5 py-2 shadow-xs ${
-                      msg.isMe
-                        ? 'bg-[#691C32] text-white rounded-br-none'
-                        : 'bg-white text-gray-800 border border-gray-200 rounded-bl-none'
-                    }`}
+                    key={msg.id}
+                    className={`flex flex-col ${msg.isMe ? 'items-end' : 'items-start'}`}
                   >
-                    <p>{msg.text}</p>
-                    <span className={`text-[9px] block text-right mt-1 ${msg.isMe ? 'text-gray-200' : 'text-gray-400'}`}>
-                      {msg.time}
-                    </span>
+                    <span className="text-[10px] text-gray-400 mb-0.5">{msg.sender}</span>
+                    <div
+                      className={`max-w-[80%] rounded-2xl px-3.5 py-2 shadow-xs ${
+                        msg.isMe
+                          ? 'bg-[#691C32] text-white rounded-br-none'
+                          : 'bg-white text-gray-800 border border-gray-200 rounded-bl-none'
+                      }`}
+                    >
+                      <p>{msg.text}</p>
+                      <span className={`text-[9px] block text-right mt-1 ${msg.isMe ? 'text-gray-200' : 'text-gray-400'}`}>
+                        {msg.time}
+                      </span>
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))
+              )}
             </div>
 
             {/* Input para enviar mensaje */}

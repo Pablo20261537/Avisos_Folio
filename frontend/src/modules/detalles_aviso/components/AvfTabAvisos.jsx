@@ -1,8 +1,8 @@
 import React from "react";
 import { Tabs, TabsContent, TabsTrigger, TabsList } from "@/components/ui/tabs";
-import DetailsAviso from "./DetailsAviso";
+import DetailsAviso from "./AvfDetailsAviso";
 import { Button } from "@/components/ui/button";
-import FileDropZone from "@/modules/avisos/components/FileDropZone";
+import FileDropZone from "@/modules/avisos/components/AvfFileDropZone";
 import {
   Card,
   CardHeader,
@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/card";
 
 import { Paperclip, Clipboard } from "lucide-react";
-import TextoAviso from "./TextoAviso";
+import TextoAviso from "./AvfTextoAviso";
 
 import msgData from "./Machote.json"
 export const TabAvisos = () => {

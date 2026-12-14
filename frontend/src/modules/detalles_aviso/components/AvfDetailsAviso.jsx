@@ -9,7 +9,7 @@ import {
   Pencil,
   Check,
 } from "lucide-react";
-import NuevoAviso from "@/modules/avisos/components/NuevoAviso";
+import NuevoAviso from "@/modules/avisos/components/AvfNuevoAviso";
 import {
   Table,
   TableHead,
@@ -21,8 +21,8 @@ import {
 import { Badge } from "@/components/ui/badge";
 import TextEditor from "@/components/TextEditor";
 import machote from ".//Machote.json";
-import FileDropZone from "@/modules/avisos/components/FileDropZone";
-import CustomCombo from "@/modules/avisos/components/Combos";
+import FileDropZone from "@/modules/avisos/components/AvfFileDropZone";
+import CustomCombo from "@/modules/avisos/components/AvfCombos";
 import { Label } from "@/components/ui/label";
 
 export const DetailsAviso = () => {

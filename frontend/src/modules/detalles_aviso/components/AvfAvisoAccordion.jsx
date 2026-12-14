@@ -6,11 +6,11 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import TextoAviso from "./TextoAviso";
+import TextoAviso from "./AvfTextoAviso";
 
-import { DetailsAviso } from "./DetailsAviso";
-import TabAvisos from "./TabAvisos";
-import Tab_DetailAduana from "./Tab_DetailAduana";
+import { DetailsAviso } from "./AvfDetailsAviso";
+import TabAvisos from "./AvfTabAvisos";
+import Tab_DetailAduana from "./AvfTab_DetailAduana";
 
 export default function AvisoAccordion({ avisoId = "3836" }) {
   // Estado para controlar el detalle expandido dentro de la tabla de Aduanas

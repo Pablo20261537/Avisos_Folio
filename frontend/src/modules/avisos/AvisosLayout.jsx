@@ -1,6 +1,6 @@
 import React from 'react'
-import NuevoAviso from './components/NuevoAviso';
-import TablaAvisos from './TablaAvisos';
+import NuevoAviso from './components/AvfNuevoAviso';
+import TablaAvisos from './AvfTablaAvisos';
 export const AvisosLayout = () => {
   return (
     <div>

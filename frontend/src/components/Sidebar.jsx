@@ -18,8 +18,10 @@ import {
 } from "lucide-react";
 
 function Sidebar({ collapsed, currentView, onNavigate }) {
+  // 1. Estado de submenús: se agrega AvisosLayout
   const [openSubmenus, setOpenSubmenus] = useState({
     Catalogos: true,
+    AvisosLayout: false,
   });
 
   const toggleSubmenu = (menuId) => {
@@ -30,12 +32,19 @@ function Sidebar({ collapsed, currentView, onNavigate }) {
     }));
   };
 
+  // 2. mainMenu: DetalleAvisosFolio pasa a ser subItem de AvisosLayout
   const mainMenu = [
     { id: 'dashboard', label: 'HOME', icon: House },
-    { id: 'modulo01', label: 'Modulo_01', icon: FileText },
-    { id: 'modulo02', label: 'Modulo_02', icon: FileText },
-    { id: 'AvisosLayout', label: 'AVISOS', icon: FileText },
-    { id: 'DetallesLayout', label: 'DetalleAvisosFolio', icon: FileText },
+    //{ id: 'modulo01', label: 'Modulo_01', icon: FileText },
+    //{ id: 'modulo02', label: 'Modulo_02', icon: FileText },
+    {
+      id: 'AvisosLayout',
+      label: 'AVISOS',
+      icon: FileText,
+      subItems: [
+        { id: 'DetallesLayout', label: 'DetalleAvisosFolio' },
+      ],
+    },
 
     { id: 'perfil', label: 'Mi Perfil', icon: User },
     // { id: 'TablaAvisos', label: 'TablaAvisos', icon: FileText },
@@ -147,13 +156,13 @@ function Sidebar({ collapsed, currentView, onNavigate }) {
 
               return (
                 <div key={item.id} className="space-y-1">
+                  {/* 3. onClick: al tener subItems, alterna el submenú y también navega a item.id */}
                   <button
                     onClick={() => {
                       if (hasSubItems && !collapsed) {
                         toggleSubmenu(item.id);
-                      } else {
-                        onNavigate(item.id);
                       }
+                      onNavigate(item.id);
                     }}
                     title={collapsed ? item.label : ""}
                     className={`sia-sidebar-item ${
