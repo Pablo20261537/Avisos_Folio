@@ -1,10 +1,11 @@
 import React from 'react'
 import NuevoAviso from './components/AvfNuevoAviso';
 import TablaAvisos from './AvfTablaAvisos';
-export const AvisosLayout = () => {
+export const AvisosLayout = ({onSelectedAviso}) => {
   return (
     <div>
-      <TablaAvisos/>
+      <TablaAvisos
+      onSelectedAviso = {onSelectedAviso}/>
     </div>
   )
 }
