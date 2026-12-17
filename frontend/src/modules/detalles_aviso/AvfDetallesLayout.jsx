@@ -1,7 +1,9 @@
 import React from 'react';
 import AvisoAccordion from './components/AvfAvisoAccordion';
 
-export const DetallesLayout = ({ avisoId = "3836", onBack }) => {
+export const DetallesLayout = ({ avisoId , onBack }) => {
+
+  console.log("AVISO .......... ", avisoId);
   return (
     <div className="w-full space-y-6">
       
@@ -13,7 +15,7 @@ export const DetallesLayout = ({ avisoId = "3836", onBack }) => {
             <span>/</span>
             <span className="text-amber-900 bg-amber-100/80 px-2 py-0.5 rounded">Detalle Avisos Folio</span>
           </div>
-          <h1 className="text-2xl font-bold text-gray-800">Aviso {avisoId}</h1>
+          <h1 className="text-2xl font-bold text-gray-800">Aviso {avisoId.id}</h1>
         </div>
 
         {onBack && (

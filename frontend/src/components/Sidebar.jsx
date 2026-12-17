@@ -38,12 +38,12 @@ function Sidebar({ collapsed, currentView, onNavigate }) {
     //{ id: 'modulo01', label: 'Modulo_01', icon: FileText },
     //{ id: 'modulo02', label: 'Modulo_02', icon: FileText },
     {
-      id: 'AvisosLayout',
+      id: 'avisos',
       label: 'AVISOS',
       icon: FileText,
-      subItems: [
-        { id: 'DetallesLayout', label: 'DetalleAvisosFolio' },
-      ],
+      // subItems: [
+      //   { id: 'detalles', label: 'DetalleAvisosFolio' },
+      // ],
     },
 
     { id: 'perfil', label: 'Mi Perfil', icon: User },
@@ -58,56 +58,7 @@ function Sidebar({ collapsed, currentView, onNavigate }) {
         { id: "cat_submarcafec", label: "Submarca Afectada" },
       ],
     },
-    // {
-    //   id: 'Consultas', label: 'Consultas', icon: Search,
-    //   subItems: [
-    //     { id: 'con_general', label: 'Acceso' },
-    //     { id: 'con_historico', label: 'Consulta Alertas' },
-    //     { id: 'cat_c-gral-alt', label: 'Consulta Gral Alertas' },
-    //     { id: 'cat_c-dim-alt', label: 'Consulta Dinamica de Alertas' },
-    //   ]
-    // },
-    // { id: 'Reportes', label: 'Reportes', icon: ClipboardMinus,
-    //     subItems: [
-    //     { id: 'rep_alertas', label: 'Reporte de Alertas' },
-    //     { id: 'rep_maritimo', label: 'Reporte Marítimo' },
-    //     { id: 'rep cargaereo', label: 'Reporte Carga Aéreo' },
-    //     { id: 'rep_estalerta', label: 'Reporte Estado Alerta' },
-    //   ]
-    //  },
-    // { id: 'Listas', label: 'Listas', icon: Logs,
-    //     subItems: [
-    //     { id: 'list_manifiesto', label: 'Lista de Manifiestos' },
-    //     { id: 'list_pasajeros', label: 'Lista de Pasajeros' },
-    //     { id: 'list_vehiculos', label: 'Lista de Vehiculos' },
-    //   ]
-    //  },
-    // { id: 'Mmaritimo', label: 'Modelo Maritimo', icon: Ship,
-    //     subItems: [
-    //     { id: 'list_exalt', label: 'Lista de Elementos por Alertar' },
-    //     { id: 'list_elemalert', label: 'Lista de Elementos Alertados' },
-    //   ]
-    //  },
-    // { id: 'opciones', label: 'Opciones', icon: SquareDimensions,
-    //     subItems: [
-    //     { id: 'dash_graf', label: 'Dashboard' },
-    //   ]
-    //  },
-    // { id: 'Ayuda', label: 'Ayuda', icon: BadgeQuestionMark,
-    //     subItems: [
-    //     { id: 'Estrategias_sia', label: 'Estrategias SIA' },
-    //     { id: 'man_UsuarioCPED', label: 'Manual Usuario CPED' },
-    //     { id: 'manual_chatCPED', label: 'Manual Chat CPED' },
-    //     { id: 'manual_UsuarioAdu', label: 'Manual Usuario Aduanas' },
-    //   ]
-    //  },
-    // { id: 'Analisis', label: 'Analisis', icon: ChartLine,
-    //     subItems: [
-    //     { id: 'res_alertas', label: 'Resumen Alertas' },
-    //     { id: 'rep_mensual', label: 'Reporte Mensual' },
-    //     { id: 'not_info', label: 'Nota Informativa' },
-    //   ]
-    //  },
+
   ];
 
   return (

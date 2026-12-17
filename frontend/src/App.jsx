@@ -25,10 +25,10 @@ function App() {
   const warningTimerRef = useRef(null);
   const logoutTimerRef = useRef(null);
 
-  const [currentView, setCurrentView] = useState(() => {
-    const path = window.location.pathname.replace('/', '');
-    return path || 'dashboard';
-  });
+  // const [currentView, setCurrentView] = useState(() => {
+  //   const path = window.location.pathname.replace('/', '');
+  //   return path || 'dashboard';
+  // });
 
   // Función robusta para cerrar sesión y forzar el estado de Login
   const handleLogout = useCallback(() => {
@@ -39,9 +39,31 @@ function App() {
     setUserData(null);
     setShowInactivityModal(false);
     window.history.pushState({}, '', '/');
-    setCurrentView('dashboard');
+    setRoute('dashboard');
     setToken(''); // Al colocar el token al final, forzamos el renderizado inmediato del Login
   }, []);
+
+  //GUARDAR VIEW Y PARAMS Y PARSEAR LA URL
+  const parseRoute = (pathname) => {
+    const cleanPath = pathname.replace(/^\/+|\/+$/g, '');
+    if(!cleanPath) return {view: "dashboard", params: {}};
+
+    const parts = cleanPath.split("/");
+
+    //Coincide con avisos/detalles/:id
+    if (parts[0] ==="avisos" && parts[1] === "detalles" && parts[2]){
+      return {view: 'avisos/detalles', params: {id: parts[2] }}
+
+  }
+
+  //Coincide con avisos
+  if(parts[0] === 'avisos'){
+    return {view: "avisos", params: {}};
+  }
+
+  return {view: parts[0], params: {}};
+};
+  ///
 
   const resetInactivityTimers = useCallback(() => {
     if (warningTimerRef.current) clearTimeout(warningTimerRef.current);
@@ -117,16 +139,31 @@ function App() {
     }
   }, [token, handleLogout]);
 
-  const navigateTo = (view) => {
-    const path = view === 'dashboard' ? '/' : `/${view}`;
+  const [route,setRoute] = useState(() => parseRoute(window.location.pathname));
+
+  const navigateTo = (view, params = {}) => {
+
+    let path = "/";
+
+    if (view === 'avisos'){
+      path = '/avisos'
+    }else if (view === 'avisos/detalles' && params.id){
+      path = `/avisos/detalles/${params.id}`;
+    }else if (view !== 'dashboard'){
+      path = `/${view}`;
+    }
+
+    // const path = view === 'dashboard' ? '/' : `/${view}`;
     window.history.pushState({}, '', path);
-    setCurrentView(view);
+    // setCurrentView(view);
+    setRoute({view,params})
   };
 
   useEffect(() => {
     const handlePopState = () => {
       const path = window.location.pathname.replace('/', '');
-      setCurrentView(path || 'dashboard');
+      // setCurrentView(path || 'dashboard');
+      setRoute(parseRoute(window.location.pathname));
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
@@ -151,7 +188,7 @@ function App() {
       {/* 1. BARRA LATERAL */}
       <Sidebar 
         collapsed={collapsed} 
-        currentView={currentView} 
+        currentView={route.view} 
         onNavigate={navigateTo} 
       />
 
@@ -161,7 +198,7 @@ function App() {
         <Header 
           collapsed={collapsed}
           setCollapsed={setCollapsed}
-          currentView={currentView} 
+          currentView={route.view} 
           handleLogout={handleLogout}
           onNavigate={navigateTo}
           userData={userData}
@@ -169,18 +206,18 @@ function App() {
 
         {/* CONTENIDO CON PADDING INFERIOR PARA NO TRASLAPAR EL FOOTER */}
         <main className="flex-1 p-8 pb-16 overflow-y-auto">
-          {currentView === 'dashboard' && (
+          {route.view === 'dashboard' && (
             <Dashboard onNavigate={navigateTo} userData={userData} />
           )}
 
-          {currentView === 'modulo01' && (
+          {route.view === 'modulo01' && (
             <Modulo01 
               token={token}
               onBack={() => navigateTo('dashboard')} 
             />
           )}
 
-          {currentView === 'modulo02' && (
+          {route.view === 'modulo02' && (
             <Modulo02 
               token={token}
               onBack={() => navigateTo('dashboard')} 
@@ -189,16 +226,18 @@ function App() {
           )}
         
 
-          {currentView === 'AvisosLayout' && (
+          {route.view === 'avisos' && (
             <AvisosLayout 
               token={token}
+              onSelectedAviso = {(id) => navigateTo('avisos/detalles', {id})}
               onBack={() => navigateTo('dashboard')} 
             />
           )}
 
-          {currentView === 'DetallesLayout' && (
+          {route.view === 'avisos/detalles' && (
             <DetallesLayout 
               token={token}
+              avisoId={route.params.id}
               onBack={() => navigateTo('TablaAvisos')} 
             />
           )}

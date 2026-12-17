@@ -25,7 +25,7 @@ import FileDropZone from "@/modules/avisos/components/AvfFileDropZone";
 import CustomCombo from "@/modules/avisos/components/AvfCombos";
 import { Label } from "@/components/ui/label";
 
-export const DetailsAviso = () => {
+export const DetailsAviso = ({ avisoId }) => {
   const d = localStorage.getItem("perfil_usuario");
   const perfil = d ? JSON.parse(d) : null;
   const apro = perfil?.edo_aprobacion;
@@ -38,6 +38,7 @@ export const DetailsAviso = () => {
   // console.log(perfil?.perfil);
   console.log(rol);
 
+  const perfilAduana = 2;
   const [openModalAviso, setOpenModalAviso] = useState(false);
 
   const areasOpList = [
@@ -45,19 +46,19 @@ export const DetailsAviso = () => {
     { id: 2, area: "Exportacion" },
   ];
 
-    const machotesList = [
+  const machotesList = [
     { id: 1, macho: "Maritimo" },
     { id: 2, macho: "General" },
   ];
   const [areasOp, setAreasOp] = useState(null);
-  const [machoteL,setMachote] = useState(null);
+  const [machoteL, setMachote] = useState(null);
 
   const handleAreaOpChange = (valorSeleccionado) => {
     // console.log("Lo que seleccionó el usuario:", valorSeleccionado);
     setAreasOp(valorSeleccionado);
   };
 
-    const handleMachoteChange = (valorSeleccionado) => {
+  const handleMachoteChange = (valorSeleccionado) => {
     // console.log("Lo que seleccionó el usuario:", valorSeleccionado);
     setMachote(valorSeleccionado);
   };
@@ -79,23 +80,31 @@ export const DetailsAviso = () => {
           <TableRow>
             <TableHead>No.Aviso</TableHead>
             <TableHead>Asunto</TableHead>
-            <TableHead>Dependencia</TableHead>
-            <TableHead>Área Solicitante</TableHead>
-            <TableHead>Usuario solicitante</TableHead>
+            {perfilAduana == 1 && (
+              <>
+                <TableHead>Dependencia</TableHead>
+                <TableHead>Área Solicitante</TableHead>
+                <TableHead>Usuario solicitante</TableHead>
+              </>
+            )}
+
             <TableHead>Fecha emisión</TableHead>
             <TableHead>Estatus</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           <TableRow>
-            <TableCell>3232</TableCell>
-            <TableCell>
-              TAEBAEK- SOLICITUD DE INSPECCION DE BUQUE TANQUE
-            </TableCell>
-            <TableCell>CENTRO DE PROCESAMIENTO ELECTRÓNICO DE DATOS</TableCell>
-            <TableCell>HIDROCARBUROS MARITIMO</TableCell>
-            <TableCell>UCIEL GUILLÉN HERNÁNDEZ</TableCell>
-            <TableCell>06/11/2026 01:19</TableCell>
+            <TableCell>{avisoId.id}</TableCell>
+            <TableCell>{avisoId.asunto}</TableCell>
+            {perfilAduana == 1 && (
+              <>
+                <TableCell>{avisoId.dependencia}</TableCell>
+                <TableCell>{avisoId.area_solicitante}</TableCell>
+                <TableCell>{avisoId.usuario_solicitante}</TableCell>
+              </>
+            )}
+
+            <TableCell>{avisoId.fecha_solicitud}</TableCell>
             <TableCell>
               <Badge className="bg-emerald-800">Abierto </Badge>
             </TableCell>
@@ -108,15 +117,6 @@ export const DetailsAviso = () => {
       <Card>
         <CardContent>
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-            {/* <div className="p-4 rounded-lg flex items-center gap-8 h-5">
-              <Button className="bg-green-600 text-base ">
-                <BellPlus
-                  data-icon="inline-start"
-                  className="text-red stroke-[2.5] w-8 h-10"
-                />{" "}
-                Insertar incidencia
-              </Button>
-            </div> */}
             <div className="p-4 rounded-lg flex items-center gap-8 sm:col-span-3 h-5 md:col-start-4 md:col-span-1 justify-end ">
               <div className="p-4 rounded-lg flex justify-end ">
                 <Button
@@ -150,13 +150,16 @@ export const DetailsAviso = () => {
             <p className="text-xl font-bold">Campos adicionales para {rol}</p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-5">
               <div className="flex items-center gap-3">
-                <Label htmlFor="contenedores" className="shrink-0 text-base font-bold">
+                <Label
+                  htmlFor="contenedores"
+                  className="shrink-0 text-base font-bold"
+                >
                   Contenedores
                 </Label>
                 <Input id="contenedores" className="w-full" />
               </div>
             </div>
-{/* 
+            {/* 
             <TextEditor />
             <FileDropZone /> */}
           </div>
@@ -217,27 +220,24 @@ export const DetailsAviso = () => {
           )
         ))}
 
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
-      <div className="col-start-1 sm:col-start-3">
-    <CustomCombo
-                  data={Array.isArray(machotesList) ? machotesList : []}
-                  placeholder={"Selecciona el Machote"}
-                  value={machoteL}
-                  onValueChange={(itemsSeleccionado) => {
-                    handleMachoteChange(itemsSeleccionado);
-                  }}
-                  itemValueKey="id"
-                  itemLabelKey="macho"
-                />
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
+        <div className="col-start-1 sm:col-start-3">
+          <CustomCombo
+            data={Array.isArray(machotesList) ? machotesList : []}
+            placeholder={"Selecciona el Machote"}
+            value={machoteL}
+            onValueChange={(itemsSeleccionado) => {
+              handleMachoteChange(itemsSeleccionado);
+            }}
+            itemValueKey="id"
+            itemLabelKey="macho"
+          />
+        </div>
       </div>
- 
 
-    </div>
-      
+      <TextEditor value={machote.contenidoHtml} />
 
-                   <TextEditor value={machote.contenidoHtml} />
-
-              <FileDropZone />
+      <FileDropZone />
     </div>
   );
 };
