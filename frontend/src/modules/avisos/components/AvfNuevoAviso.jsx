@@ -10,8 +10,15 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import CustomCombo from "./AvfCombos";
-
-function resolverValorCombo(lista, idValor, textoValor, idKey, labelKey = "nombre") {
+import { Input } from "@/components/ui/input";
+import { Field, FieldLabel } from "@/components/ui/field";
+function resolverValorCombo(
+  lista,
+  idValor,
+  textoValor,
+  idKey,
+  labelKey = "nombre",
+) {
   if (!Array.isArray(lista) || lista.length === 0) return null;
 
   if (idValor !== undefined && idValor !== null && idValor !== "") {
@@ -22,7 +29,10 @@ function resolverValorCombo(lista, idValor, textoValor, idKey, labelKey = "nombr
   if (textoValor) {
     const limpio = String(textoValor).trim().toLowerCase();
     const porTexto = lista.find(
-      (item) => String(item[labelKey] ?? "").trim().toLowerCase() === limpio
+      (item) =>
+        String(item[labelKey] ?? "")
+          .trim()
+          .toLowerCase() === limpio,
     );
     if (porTexto) return porTexto[idKey];
   }
@@ -34,12 +44,15 @@ export const AvfNuevoAviso = ({
   open: openExterno,
   onOpenChange: onOpenChangeExterno,
   registroEditar = null,
+  onSelectedAviso,
 }) => {
   const [openInterno, setOpenInterno] = useState(false);
 
   const esControlado = openExterno !== undefined;
   const open = esControlado ? openExterno : openInterno;
   const setOpen = esControlado ? onOpenChangeExterno : setOpenInterno;
+
+  const [asunto, setAsunto] = useState("");
 
   // 1. Dirección
   const [direccionList, setDireccionList] = useState([]);
@@ -74,21 +87,34 @@ export const AvfNuevoAviso = ({
       .then((res) => res.json())
       .then((dataR) => {
         console.log("Hi-->", dataR);
-        setDireccionList(Array.isArray(dataR.direcciones) ? dataR.direcciones : []);
+
+        setDireccionList(
+          Array.isArray(dataR.direcciones) ? dataR.direcciones : [],
+        );
         setAreaList(Array.isArray(dataR.areas) ? dataR.areas : []);
-        setDependenciaList(Array.isArray(dataR.dependencias) ? dataR.dependencias : []);
-        setTipoAlertaList(Array.isArray(dataR.tipos_alerta) ? dataR.tipos_alerta : []);
-        setTipoRiesgoList(Array.isArray(dataR.tipos_riesgo) ? dataR.tipos_riesgo : []);
+        setDependenciaList(
+          Array.isArray(dataR.dependencias) ? dataR.dependencias : [],
+        );
+        setTipoAlertaList(
+          Array.isArray(dataR.tipo_alerta) ? dataR.tipo_alerta : [],
+        );
+        setTipoRiesgoList(
+          Array.isArray(dataR.tipo_riesgo) ? dataR.tipo_riesgo : [],
+        );
         setAduanaList(Array.isArray(dataR.aduanas) ? dataR.aduanas : []);
+        setUsuarioList(Array.isArray(dataR.usuarios) ? dataR.usuarios : []);
       })
-      .catch((err) => console.error("Error cargando catálogos de avisos:", err));
+      .catch((err) =>
+        console.error("Error cargando catálogos de avisos:", err),
+      );
   }, []);
+
 
   const resetForm = useCallback(() => {
     setDireccion(null);
     setArea(null);
     setUsuario(null);
-    setUsuarioList([]);
+    // setUsuarioList(null);
 
     setDependencia(null);
     setTipoAlerta(null);
@@ -99,10 +125,10 @@ export const AvfNuevoAviso = ({
   useEffect(() => {
     if (!open) return;
 
-    if (!registroEditar) {
-      resetForm();
-      return;
-    }
+    // if (!registroEditar) {
+    //   resetForm();
+    //   return;
+    // }
 
     let cancelado = false;
 
@@ -112,7 +138,7 @@ export const AvfNuevoAviso = ({
         registroEditar.id_direccion,
         registroEditar.direccion_nombre,
         "id_direccion",
-        "nombre"
+        "nombre",
       );
       if (!cancelado) setDireccion(dirVal);
 
@@ -121,7 +147,7 @@ export const AvfNuevoAviso = ({
         registroEditar.id_dependencia,
         registroEditar.dependencia_nombre,
         "id_dependencia",
-        "nombre"
+        "nombre",
       );
       if (!cancelado) setDependencia(depVal);
 
@@ -130,7 +156,7 @@ export const AvfNuevoAviso = ({
         registroEditar.id_tipo_alerta ?? registroEditar.id_alerta,
         registroEditar.alerta_nombre,
         "id_tipo_alerta",
-        "tipo_alerta"
+        "tipo_alerta",
       );
       if (!cancelado) setTipoAlerta(alertaVal);
 
@@ -139,7 +165,7 @@ export const AvfNuevoAviso = ({
         registroEditar.id_tipo_riesgo ?? registroEditar.id_riesgo,
         registroEditar.riesgo_nombre,
         "id_tipo_riesgo",
-        "tipo_riesgo"
+        "tipo_riesgo",
       );
       if (!cancelado) setTipoRiesgo(riesgoVal);
 
@@ -148,7 +174,7 @@ export const AvfNuevoAviso = ({
         registroEditar.id_aduana ?? registroEditar.clave_aduana_3,
         registroEditar.aduana_nombre,
         "clave_aduana_3",
-        "nombre_corto"
+        "nombre_corto",
       );
       if (!cancelado) setAduana(aduanaVal);
 
@@ -157,14 +183,14 @@ export const AvfNuevoAviso = ({
         registroEditar.id_area,
         registroEditar.area_nombre,
         "id_area",
-        "nombre"
+        "nombre",
       );
       if (!cancelado) setArea(areaVal);
 
       if (areaVal) {
         try {
           const resU = await fetch(
-            `http://localhost:8000/api/avisos/usuarios_area/${areaVal}/`
+            `http://localhost:8000/api/avisos/usuarios_area/${areaVal}/`,
           );
           const dataU = await resU.json();
           if (cancelado) return;
@@ -177,7 +203,7 @@ export const AvfNuevoAviso = ({
             registroEditar.id_usuario ?? registroEditar.id_usuario_s,
             registroEditar.usuario_nombre,
             "id_usuario",
-            "nombre_completo"
+            "nombre_completo",
           );
           setUsuario(usuarioVal);
         } catch (err) {
@@ -220,35 +246,41 @@ export const AvfNuevoAviso = ({
     setOpen?.(nextOpen);
   };
 
-
   const handleAreaChange = (valorSeleccionado) => {
     setArea(valorSeleccionado);
-    setUsuario(null);
-    if (!valorSeleccionado) {
-      setUsuarioList([]);
-      return;
-    }
-    fetch(`http://localhost:8001/api/avisos/usuarios_area/${valorSeleccionado}/`)
+
+    fetch(`http://localhost:8000/api/avisos/usuarios_area/${valorSeleccionado}/`)
       .then((res) => res.json())
-      .then((dataU) => {
-        console.log("usuarios --> ", dataU);
-        setUsuarioList(Array.isArray(dataU) ? dataU : []);
+      .then((data) => {
+        console.log("DATA Usuarios -- ", data);
+        setUsuarioList(Array.isArray(data) ? data : []);
+
       })
-      .catch((err) => console.error("Error cargando usuarios:", err));
+      .catch((err) => console.error("Error ", err));
+  };
+
+  const handleDireccionChange = (valorSeleccionado) => {
+    setDireccion(valorSeleccionado);
+    
+    fetch(`http://localhost:8000/api/avisos/areas/${valorSeleccionado}/`)
+      .then((res) => res.json())
+      .then((data) => {
+        console.log("DATA AREA -- ", data);
+        setAreaList(Array.isArray(data) ? data : []);
+
+      })
+      .catch((err) => console.error("Error ", err));
   };
 
   const handleUsuarioChange = (valorSeleccionado) => {
     setUsuario(valorSeleccionado);
   };
 
-
   const handleDependenciaChange = (valorSeleccionado) => {
     setDependencia(valorSeleccionado);
   };
 
-  const handleDireccionChange = (valorSeleccionado) => {
-    setDireccion(valorSeleccionado);
-  };
+  
 
   const handleTipoAlertaChange = (valorSeleccionado) => {
     setTipoAlerta(valorSeleccionado);
@@ -262,17 +294,87 @@ export const AvfNuevoAviso = ({
     setAduana(valorSeleccionado);
   };
 
-  const handleSubmit = (e) => {
+    const handleAsuntoChange = (nuevoValor) => {
+    setAsunto(nuevoValor ?? "");
+  };
+
+  const getLabel = (list, selectedValue, valueKey, labelKey) => {
+    const found = list?.find(
+      (item) => String(item[valueKey]) === String(selectedValue),
+    );
+    return found ? found[labelKey] : (selectedValue ?? "");
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const payload = {
       direccion,
       area,
-      usuario,
+      asunto,
+      usuario: 3,
       dependencia,
       tipoAlerta,
       tipoRiesgo,
       aduana,
+      fec_cierre: null,
     };
+
+    try {
+      const res = await fetch("http://localhost:8000/api/avisos/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      if (!res.ok) {
+        const err = await res.text();
+        console.log("El payload es ", payload);
+        console.log("Status HTTP:", res.status);
+        console.error("Status:", res.status, "Body:", err);
+        console.error("Error del backend -->", err);
+        return;
+      }
+
+      const data = await res.json();
+
+      const avisoParaVista = {
+        ...payload,
+        ...data,
+        direccion: getLabel(
+          direccionList,
+          direccion,
+          "id_direccion",
+          "direccion",
+        ),
+        area_solicitante: getLabel(areaList, area, "id_area", "nombre"),
+        dependencia: getLabel(
+          dependenciaList,
+          dependencia,
+          "id",
+          "descripcion",
+        ),
+        tipoAlerta: getLabel(
+          tipoAlertaList,
+          tipoAlerta,
+          "id_tipo_alerta",
+          "tipo_alerta",
+        ),
+        tipoRiesgo: getLabel(
+          tipoRiesgoList,
+          tipoRiesgo,
+          "id_tipo_evento",
+          "tipo_evento",
+        ),
+        aduana: getLabel(aduanaList, aduana, "clave_aduana_3", "nombre_corto"),
+      };
+
+      console.log("Aviso creado -->", data);
+      onSelectedAviso(data.id_aviso, avisoParaVista);
+      // handleResetAndClose();
+    } catch (error) {
+      console.error("Error de red -->", error);
+    }
+
     console.log("Payload a enviar -->", payload);
     // Aquí envías payload al backend...
     handleResetAndClose();
@@ -304,6 +406,19 @@ export const AvfNuevoAviso = ({
 
           <div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 py-4">
+
+              
+              {/* Dependencia */}
+              <CustomCombo
+                data={dependenciaList}
+                placeholder="Selecciona la dependencia"
+                value={dependencia}
+                onValueChange={handleDependenciaChange}
+                itemValueKey="id"
+                itemLabelKey="descripcion"
+                msgTooltip="Selecciona la dependencia"
+              />
+
               {/* 1. Dirección */}
               <CustomCombo
                 data={direccionList}
@@ -311,7 +426,7 @@ export const AvfNuevoAviso = ({
                 value={direccion}
                 onValueChange={handleDireccionChange}
                 itemValueKey="id_direccion"
-                itemLabelKey="nombre"
+                itemLabelKey="direccion"
                 msgTooltip="Selecciona la dirección"
               />
 
@@ -321,10 +436,11 @@ export const AvfNuevoAviso = ({
                 placeholder="Selecciona el área"
                 value={area}
                 onValueChange={handleAreaChange}
-                itemValueKey="id_area"
-                itemLabelKey="nombre"
+                itemValueKey="id"
+                itemLabelKey="descripcion"
                 msgTooltip="Selecciona el área"
               />
+
 
               {/* 3. Usuario */}
               <CustomCombo
@@ -336,17 +452,6 @@ export const AvfNuevoAviso = ({
                 itemValueKey="id_usuario"
                 itemLabelKey="nombre_completo"
                 msgTooltip="Selecciona el usuario"
-              />
-
-              {/* 4. Dependencia */}
-              <CustomCombo
-                data={dependenciaList}
-                placeholder="Selecciona la dependencia"
-                value={dependencia}
-                onValueChange={handleDependenciaChange}
-                itemValueKey="id_dependencia"
-                itemLabelKey="nombre"
-                msgTooltip="Selecciona la dependencia"
               />
 
               {/* 5. Tipo de Alerta */}
@@ -366,8 +471,8 @@ export const AvfNuevoAviso = ({
                 placeholder="Selecciona el tipo de riesgo"
                 value={tipoRiesgo}
                 onValueChange={handleTipoRiesgoChange}
-                itemValueKey="id_tipo_riesgo"
-                itemLabelKey="tipo_riesgo"
+                itemValueKey="id_tipo_evento"
+                itemLabelKey="tipo_evento"
                 msgTooltip="Selecciona el tipo de riesgo"
               />
 
@@ -381,6 +486,17 @@ export const AvfNuevoAviso = ({
                 itemLabelKey="nombre_corto"
                 msgTooltip="Selecciona la aduana"
               />
+
+              <Field className="sm:col-span-2">
+                <FieldLabel htmlFor="input-asunto">Asunto</FieldLabel>
+                <Input
+                  id="input-asunto"
+                  type="text"
+                  placeholder="Asunto..."
+                  value={asunto}
+                  onValueChange={handleAsuntoChange}
+                />
+              </Field>
             </div>
           </div>
 

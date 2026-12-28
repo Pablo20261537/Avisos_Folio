@@ -21,6 +21,5 @@ urlpatterns = [
     path('api/dashboard/', api_dashboard, name='api_dashboard'),
     ] + router.urls
 
-
-
-
+for url_pattern in router.urls:
+    print(url_pattern.pattern)

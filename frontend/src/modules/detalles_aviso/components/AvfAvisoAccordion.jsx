@@ -12,13 +12,18 @@ import { DetailsAviso } from "./AvfDetailsAviso";
 import TabAvisos from "./AvfTabAvisos";
 import Tab_DetailAduana from "./AvfTab_DetailAduana";
 
-export default function AvisoAccordion({ avisoId }) {
+export default function AvisoAccordion({ avisoId, avisoInicial }) {
   // Estado para controlar el detalle expandido dentro de la tabla de Aduanas
   const [expandedAduanaId, setExpandedAduanaId] = useState(null);
   const apro = JSON.parse(
     localStorage.getItem("perfil_usuario") || "null",
   )?.edo_aprobacion;
+
+   //Perfil 1 -- CPED/Analistas 
+  //Perfil 2 -- Aduanas
   const perfil = 1;
+
+  //Apro-->  1-Insertado 2-Aprobado 3-Cancelado 4-Reabierto
 
   return (
     <div className="space-y-4">
@@ -41,7 +46,7 @@ export default function AvisoAccordion({ avisoId }) {
                 <TabAvisos />
               </>
             ) : (
-              <DetailsAviso avisoId={avisoId} />
+              <DetailsAviso avisoId={avisoId} avisoInicial={avisoInicial}/>
             )}
           </AccordionContent>
         </AccordionItem>

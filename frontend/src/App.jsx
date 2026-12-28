@@ -229,7 +229,7 @@ function App() {
           {route.view === 'avisos' && (
             <AvisosLayout 
               token={token}
-              onSelectedAviso = {(id) => navigateTo('avisos/detalles', {id})}
+              onSelectedAviso = {(id,aviso) => navigateTo('avisos/detalles', {id,aviso})}
               onBack={() => navigateTo('dashboard')} 
             />
           )}
@@ -238,6 +238,7 @@ function App() {
             <DetallesLayout 
               token={token}
               avisoId={route.params.id}
+              avisoInicial = {route.params?.aviso}
               onBack={() => navigateTo('TablaAvisos')} 
             />
           )}

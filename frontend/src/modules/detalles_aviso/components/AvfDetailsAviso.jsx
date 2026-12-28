@@ -25,7 +25,7 @@ import FileDropZone from "@/modules/avisos/components/AvfFileDropZone";
 import CustomCombo from "@/modules/avisos/components/AvfCombos";
 import { Label } from "@/components/ui/label";
 
-export const DetailsAviso = ({ avisoId }) => {
+export const DetailsAviso = ({ avisoId,avisoInicial }) => {
   const d = localStorage.getItem("perfil_usuario");
   const perfil = d ? JSON.parse(d) : null;
   const apro = perfil?.edo_aprobacion;
@@ -38,7 +38,12 @@ export const DetailsAviso = ({ avisoId }) => {
   // console.log(perfil?.perfil);
   console.log(rol);
 
-  const perfilAduana = 2;
+
+ //Perfil    1-CPED/Analistas     2->Aduanas
+//Aprobacion ---    1->Insertado    2-->Aprobado    3-->Cancelado   4-->Reabierto
+
+
+  const perfilAduana = 1;
   const [openModalAviso, setOpenModalAviso] = useState(false);
 
   const areasOpList = [
@@ -94,17 +99,17 @@ export const DetailsAviso = ({ avisoId }) => {
         </TableHeader>
         <TableBody>
           <TableRow>
-            <TableCell>{avisoId.id}</TableCell>
-            <TableCell>{avisoId.asunto}</TableCell>
+            <TableCell>{avisoId}</TableCell>
+            <TableCell>{avisoInicial?.asunto || '-'}</TableCell>
             {perfilAduana == 1 && (
               <>
-                <TableCell>{avisoId.dependencia}</TableCell>
-                <TableCell>{avisoId.area_solicitante}</TableCell>
-                <TableCell>{avisoId.usuario_solicitante}</TableCell>
+                <TableCell>{avisoInicial?.dependencia || '—'}</TableCell>
+                <TableCell>{avisoInicial?.area_solicitante || '—'}</TableCell>
+                <TableCell>{avisoInicial?.usuario_solicitante|| '—'}</TableCell>
               </>
             )}
 
-            <TableCell>{avisoId.fecha_solicitud}</TableCell>
+            <TableCell>{avisoInicial?.fec_alta || '—'}</TableCell>
             <TableCell>
               <Badge className="bg-emerald-800">Abierto </Badge>
             </TableCell>

@@ -60,37 +60,94 @@ def es_posible_imagen(archivo) ->bool:
     return content_type.startswith("image/") or ext in EXTENSIONES_IMAGEN
 
 class AlertaViewSet(viewsets.ModelViewSet):
+    FASTAPI_BASE_URL = "http://127.0.0.1:8002/catalogos"
     queryset = Alerta.objects.all().order_by('-fecha_creacion')
     serializer_class = AlertaSerializer
 
     # Método auxiliar para no repetir código de conexión a FastAPI
-    def _llamar_fastapi(self, endpoint):
+    def _llamar_fastapi(self, endpoint, method="GET", payload=None, timeout=30, params=None):
+        url = f"{self.FASTAPI_BASE_URL}/{endpoint.lstrip('/')}"
         try:
-            fastapi_response = requests.get(f"http://127.0.0.1:8001/catalogos/{endpoint}")
-            return Response(fastapi_response.json())
-        except requests.exceptions.RequestException:
-            return Response({"error": "No se pudo comunicar con FastAPI"}, status=503)
+            if method.upper() == "POST":
+                fastapi_response = requests.post(url, json=payload, timeout=timeout)
+            else:
+                fastapi_response = requests.get(url, params=params, timeout=timeout)
+
+            try:
+                data = fastapi_response.json()
+            except ValueError:
+                data = {"detail": fastapi_response.text}
+
+            return Response(data, status=fastapi_response.status_code)
+
+        except requests.exceptions.RequestException as exc:
+            return Response(
+                {"error": "No se pudo comunicar con FastAPI", "detalle": str(exc)},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
 
     def list(self, request):
-        # Llama al auxiliar apuntando a Nvo_aviso
-        return self._llamar_fastapi("Nvo_aviso")
+        return self._llamar_fastapi("nvo_aviso_inicial")
 
-    @action(detail=False, methods=['get'], url_path='usuarios_area/(?P<id_area>[0-9]+)')
+    # @action(detail=False, methods=["get"], url_path="usuarios_area/(?P<id_area>[0-9]+)")
+    # def usuarios_x_area(self, request, id_area=None):
+    #     return self._llamar_fastapi(f"usuarios_area/{id_area}")
+
+    @action(detail=False, methods=['get'], url_path=r'areas/(?P<id_direccion>[0-9]+)')
+    def areas_x_direccion(self, request, id_direccion= None):
+        # Llama al auxiliar apuntando a usuarios_x_area
+        # endpoint = f"areas/{id_direccion}/"
+        return self._llamar_fastapi("areas", params={"id_direccion": id_direccion}) #,params={"id_direccion": id_direccion})    
+
+    @action(detail=False, methods=['get'], url_path=r'usuarios_area/(?P<id_area>[0-9]+)')
     def usuarios_x_area(self, request, id_area= None):
         # Llama al auxiliar apuntando a usuarios_x_area
-        endpoint = f"usuarios_area/{id_area}"
-        return self._llamar_fastapi(endpoint)
+        # endpoint = f"areas/{id_direccion}/"
+         return self._llamar_fastapi(f"usuarios_area/{id_area}") #,params={"id_direccion": id_direccion})   
+
+    def create(self, request):
+        # Atiende POST /api/avisos/ y reenvía el JSON tal como llega desde React a FastAPI
+        return self._llamar_fastapi("avisos", method="POST", payload=request.data)
 
     
-    @action(detail=False, methods=['get'], url_path='aduanas_x_tipo/(?P<id_tipo_aduana>[0-9]+)')
-    def aduanas_x_tipo(self, request, id_tipo_aduana= None):
-        endpoint = f"aduanas_x_tipo/{id_tipo_aduana}"
-        return self._llamar_fastapi(endpoint)
+    # @action(detail=False, methods=["post"], url_path="avisos")
+    # def crear_aviso(self, request):
+    #     # request.data ya trae el payload JSON enviado desde React
+    #     return self._llamar_fastapi("avisos", method="POST", payload=request.data)
+    
+    # def _llamar_fastapi(self, endpoint):
+    #     try:
+    #         fastapi_response = requests.get(f"http://127.0.0.1:8002/catalogos/{endpoint}")
+    #         return Response(fastapi_response.json())
+    #     except requests.exceptions.RequestException:
+    #         return Response({"error": "No se pudo comunicar con FastAPI"}, status=503)
 
-    @action(detail=False, methods=['get'], url_path='alertas_aduana/(?P<clave_aduana_3>[0-9]+)')
-    def alertas_x_aduana(self, request, clave_aduana_3= None):
-        endpoint = f"alertas_aduana/{clave_aduana_3}"
-        return self._llamar_fastapi(endpoint)
+    # def list(self, request):
+    #     # Llama al auxiliar apuntando a Nvo_aviso
+    #     return self._llamar_fastapi("nvo_aviso_inicial")
+
+    # @action(detail=False, methods=['get'], url_path='usuarios_area/(?P<id_area>[0-9]+)')
+    # def usuarios_x_area(self, request, id_area= None):
+    #     # Llama al auxiliar apuntando a usuarios_x_area
+    #     endpoint = f"avisos"
+    #     return self._llamar_fastapi(endpoint)
+    
+    # @action(detail=False, methods=['get'], url_path='usuarios_area/(?P<id_area>[0-9]+)')
+    # def usuarios_x_area(self, request, id_area= None):
+    #     # Llama al auxiliar apuntando a usuarios_x_area
+    #     endpoint = f"usuarios_area/{id_area}"
+    #     return self._llamar_fastapi(endpoint)
+
+    
+    # @action(detail=False, methods=['get'], url_path='aduanas_x_tipo/(?P<id_tipo_aduana>[0-9]+)')
+    # def aduanas_x_tipo(self, request, id_tipo_aduana= None):
+    #     endpoint = f"aduanas_x_tipo/{id_tipo_aduana}"
+    #     return self._llamar_fastapi(endpoint)
+
+    # @action(detail=False, methods=['get'], url_path='alertas_aduana/(?P<clave_aduana_3>[0-9]+)')
+    # def alertas_x_aduana(self, request, clave_aduana_3= None):
+    #     endpoint = f"alertas_aduana/{clave_aduana_3}"
+    #     return self._llamar_fastapi(endpoint)
     
     #¨###POST
     @action(detail=False, methods=['post'], url_path='subir_archivos')

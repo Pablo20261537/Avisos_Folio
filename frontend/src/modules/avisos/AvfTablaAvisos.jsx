@@ -132,7 +132,7 @@ export default function TablaAvisos({ token, onSelectedAviso, onBack }) {
           <div className="flex items-center gap-3 shrink-0">
             {perfil == 1 && (
               <div>
-                <NuevoAviso />
+                <NuevoAviso onSelectedAviso = {onSelectedAviso}/>
                 <ProbarSubFile />
               </div>
             )}
@@ -246,7 +246,7 @@ export default function TablaAvisos({ token, onSelectedAviso, onBack }) {
                             {row.area_solicitante}
                           </td>
                           <td className="p-3.5 text-gray-700">
-                            {row.fecha_solicitud}
+                            {row.fec_alta}
                           </td>
                           <td className="p-3.5 text-gray-700">
                             {row.fecha_cierre}
@@ -261,7 +261,7 @@ export default function TablaAvisos({ token, onSelectedAviso, onBack }) {
                           <td className="p-3.5 text-center">
                             <button
                               // onClick={() => alert(`Visualizando detalle del aviso ID: ${row.id}`)}
-                              onClick={() => onSelectedAviso(row)}
+                              onClick={() => onSelectedAviso(row.aviso_num,row)}
                               className="bg-[#0b3c29] text-white p-2 rounded hover:bg-[#07281b] transition shadow-sm cursor-pointer"
                               title="Ver Detalle"
                             >
@@ -302,7 +302,7 @@ export default function TablaAvisos({ token, onSelectedAviso, onBack }) {
                           <td className="p-3.5 text-center">
                             <button
                               // onClick={() => alert(`Visualizando detalle del aviso ID: ${row.id}`)}
-                              onClick={() => onSelectedAviso(row)}
+                              onClick={() => onSelectedAviso(row.aviso_num,row)}
                               className="bg-[#0b3c29] text-white p-2 rounded hover:bg-[#07281b] transition shadow-sm cursor-pointer"
                               title="Ver Detalle"
                             >

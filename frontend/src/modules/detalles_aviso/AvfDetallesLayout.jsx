@@ -1,9 +1,11 @@
 import React from 'react';
 import AvisoAccordion from './components/AvfAvisoAccordion';
 
-export const DetallesLayout = ({ avisoId , onBack }) => {
+export const DetallesLayout = ({ avisoId, avisoInicial , onBack }) => {
 
-  console.log("AVISO .......... ", avisoId);
+  console.log("AVISOId .......... ", avisoId);
+
+  console.log("AVISOINICIAL...... ", avisoInicial);
   return (
     <div className="w-full space-y-6">
       
@@ -15,7 +17,7 @@ export const DetallesLayout = ({ avisoId , onBack }) => {
             <span>/</span>
             <span className="text-amber-900 bg-amber-100/80 px-2 py-0.5 rounded">Detalle Avisos Folio</span>
           </div>
-          <h1 className="text-2xl font-bold text-gray-800">Aviso {avisoId.id}</h1>
+          <h1 className="text-2xl font-bold text-gray-800">Aviso {avisoId}</h1>
         </div>
 
         {onBack && (
@@ -29,7 +31,7 @@ export const DetallesLayout = ({ avisoId , onBack }) => {
       </div>
 
       {/* Renderizado del componente de acordeón */}
-      <AvisoAccordion avisoId={avisoId} />
+      <AvisoAccordion avisoId={avisoId} avisoInicial= {avisoInicial} />
 
     </div>
   );
