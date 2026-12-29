@@ -32,11 +32,18 @@ export const DetailsAviso = ({ avisoId,avisoInicial }) => {
 
   const [asunto, setAsunto] = useState(null);
   const { dependencia, setDependencia } = useState(null);
-  const [areaS, setAreaS] = useState(null);
+  const [areaS, setAreaS] = useState(null); 
+
+  const [justificacion,setJustificacion] = useState(machote.contenidoHtml || "");
+
 
   const rol = perfil?.perfil;
   // console.log(perfil?.perfil);
-  console.log(rol);
+  // console.log(rol);fff
+
+  const printJustificacion = () => {
+    console.log("Justificacion ", justificacion);
+  }
 
 
  //Perfil    1-CPED/Analistas     2->Aduanas
@@ -218,9 +225,6 @@ export const DetailsAviso = ({ avisoId,avisoInicial }) => {
                 />
               </div>
 
-              {/* <TextEditor value={machote.contenidoHtml} />
-
-              <FileDropZone /> */}
             </div>
           )
         ))}
@@ -240,7 +244,9 @@ export const DetailsAviso = ({ avisoId,avisoInicial }) => {
         </div>
       </div>
 
-      <TextEditor value={machote.contenidoHtml} />
+      <TextEditor value={machote.contenidoHtml} onChange={(justificacion) => setJustificacion(justificacion)}/>
+
+      <Button onClick={printJustificacion}>Print Justificacion</Button>
 
       <FileDropZone />
     </div>
