@@ -1,64 +1,126 @@
-from rest_framework.decorators import api_view, permission_classes,action
+from pathlib import Path
+import re
+import secrets
+ 
+from django.contrib.auth import authenticate
+from django.core.files.base import ContentFile
+from django.core.files.storage import FileSystemStorage
+from django.http import FileResponse, Http404  # [CAMBIO] Para servir archivos del aviso
+from django.utils import timezone
+from imagekit import ImageSpec
+from PIL import UnidentifiedImageError
+from pilkit.processors import ResizeToFit
+import requests
+from rest_framework import status, viewsets
+from rest_framework.authtoken.models import Token
+from rest_framework.decorators import action, api_view, permission_classes
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
-from django.contrib.auth import authenticate, login, logout
-from rest_framework.authtoken.models import Token
-import requests
-from pathlib import Path
-from django.core.files.storage import FileSystemStorage
-from rest_framework import status, viewsets
-#from inertia import render
-
-EXTENSIONES_IMAGEN = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".tif", ".tiff",".jfif"}
-
-@api_view(['POST'])
+ 
+from .models import Alerta
+from .serializers import AlertaSerializer
+ 
+EXTENSIONES_IMAGEN = {
+    ".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".tif", ".tiff", ".jfif"
+}
+ROLES_VALIDOS = {"AD", "AN"}
+TIPOS_ARCHIVO = {"V", "T", "R"}
+FASTAPI_BASE_URL = "http://127.0.0.1:8001/catalogos"  # [CAMBIO] Base de FastAPI centralizada
+DESTINO_ARCHIVOS = Path(r"C:\imagenes SIA")  # [CAMBIO] Carpeta raíz
+ 
+ 
+def _limpiar_segmento(valor: str) -> str:
+    return re.sub(r"[^A-Za-z0-9_-]", "", str(valor or "").strip())
+ 
+ 
+# [CAMBIO] Resuelve y valida C:\imagenes SIA\<no_aviso> sin permitir ../
+def _resolver_carpeta_aviso(no_aviso: str) -> tuple[str, Path]:
+    aviso_limpio = _limpiar_segmento(no_aviso)
+    if not aviso_limpio:
+        raise ValueError("El No. Aviso es obligatorio.")
+ 
+    carpeta_raiz = DESTINO_ARCHIVOS.resolve()
+    carpeta_aviso = (carpeta_raiz / aviso_limpio).resolve()
+ 
+    if carpeta_raiz not in carpeta_aviso.parents:
+        raise ValueError("Número de aviso inválido para ruta de destino.")
+ 
+    return aviso_limpio, carpeta_aviso
+ 
+ 
+def construir_nombre_archivo(
+    rol: str,
+    no_aviso: str,
+    tipo: str,
+    extension: str,
+    fecha_str: str | None = None,
+    hash_corto: str | None = None,
+) -> str:
+    rol_limpio = str(rol or "").strip().upper()
+    if rol_limpio not in ROLES_VALIDOS:
+        raise ValueError("El rol debe ser 'AD' o 'AN'.")
+ 
+    aviso_limpio = _limpiar_segmento(no_aviso)
+    if not aviso_limpio:
+        raise ValueError("El No. Aviso es obligatorio.")
+ 
+    tipo_limpio = str(tipo or "").strip().upper()
+    if tipo_limpio not in TIPOS_ARCHIVO:
+        raise ValueError("El tipo debe ser 'V', 'T' o 'R'.")
+ 
+    fecha_final = fecha_str or timezone.localdate().strftime("%Y%m%d")
+    token = (hash_corto or secrets.token_hex(4)).strip().upper()
+ 
+    ext = (extension or "").strip().lower()
+    if ext and not ext.startswith("."):
+        ext = f".{ext}"
+ 
+    return f"{rol_limpio}_{aviso_limpio}_AvisosF_{fecha_final}_{token}_{tipo_limpio}{ext}"
+ 
+ 
+@api_view(["POST"])
 @permission_classes([AllowAny])
 def api_login(request):
-    username = request.data.get('username')
-    password = request.data.get('password')
+    username = request.data.get("username")
+    password = request.data.get("password")
     user = authenticate(username=username, password=password)
-
+ 
     if user is not None:
-        token, created = Token.objects.get_or_create(user=user)
+        token, _ = Token.objects.get_or_create(user=user)
         return Response({
-            'token': token.key,
-            'username': user.username,
-            'message': 'Login exitoso'
+            "token": token.key,
+            "username": user.username,
+            "message": "Login exitoso",
         })
-    return Response({'error': 'Credenciales inválidas'}, status=400)
-
-@api_view(['GET'])
+    return Response({"error": "Credenciales inválidas"}, status=status.HTTP_400_BAD_REQUEST)  # [CAMBIO]
+ 
+ 
+@api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def api_dashboard(request):
     user = request.user
     return Response({
-        'message': f'Bienvenido al Dashboard, {request.user.username}!',
-        'status': 'success',
+        "message": f"Bienvenido al Dashboard, {user.username}!",
+        "status": "success",
         "username": user.username,
         "email": user.email,
         "first_name": user.first_name,
         "last_name": user.last_name,
     })
-
-from rest_framework import viewsets
-from .models import Alerta
-from .serializers import AlertaSerializer
-from imagekit import ImageSpec
-from pilkit.processors import ResizeToFit
-from django.core.files.base import ContentFile
-from PIL import UnidentifiedImageError
-
-
+ 
+ 
 class MiniaturaSpec(ImageSpec):
-    processors = [ResizeToFit(500,500)]
-    format ="JPEG"
+    processors = [ResizeToFit(500, 500)]
+    format = "JPEG"
     options = {"quality": 95}
-
-def es_posible_imagen(archivo) ->bool:
-    content_type = (getattr(archivo,"content_type", "") or "").lower()
+ 
+ 
+def es_posible_imagen(archivo) -> bool:
+    content_type = (getattr(archivo, "content_type", "") or "").lower()
     ext = Path(archivo.name).suffix.lower()
     return content_type.startswith("image/") or ext in EXTENSIONES_IMAGEN
-
+ 
+ 
 class AlertaViewSet(viewsets.ModelViewSet):
     FASTAPI_BASE_URL = "http://127.0.0.1:8002/catalogos"
     queryset = Alerta.objects.all().order_by('-fecha_creacion')
@@ -158,72 +220,157 @@ class AlertaViewSet(viewsets.ModelViewSet):
                 {"error": "No se recibieron archivos"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-
-        destino = Path(r"C:\Users\PabloEduardoGarridoO\OneDrive - Agencia Nacional de Aduanas de México\Documentos\Pruebas img avisos")
-        destino.mkdir(parents=True, exist_ok=True)
-        thumbs_dir = destino / "thumbs"
-
-        fs= FileSystemStorage(location=str(destino))
-        fs_thumbs = FileSystemStorage(location=str(thumbs_dir))
-        # guardados = [fs.save(archivo.name,archivo) for archivo in archivos]
+ 
+        rol = request.data.get("rol", "")
+        no_aviso = request.data.get("no_aviso", "")
+ 
+        try:
+            construir_nombre_archivo(rol=rol, no_aviso=no_aviso, tipo="V", extension=".tmp")
+            aviso_limpio, carpeta_aviso = _resolver_carpeta_aviso(no_aviso)  # [CAMBIO] Subcarpeta por aviso
+        except ValueError as exc:
+            return Response({"error": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+ 
+        thumbs_dir = carpeta_aviso / "thumbs"  # [CAMBIO]
+        carpeta_aviso.mkdir(parents=True, exist_ok=True)  # [CAMBIO]
+ 
+        fs = FileSystemStorage(location=str(carpeta_aviso))  # [CAMBIO]
+        fs_thumbs = FileSystemStorage(location=str(thumbs_dir))  # [CAMBIO]
         guardados = []
-
+        fecha_actual = timezone.localdate().strftime("%Y%m%d")
+ 
         for archivo in archivos:
-            nombre_original = fs.save(archivo.name,archivo)
+            ext_original = Path(archivo.name).suffix.lower()
+            hash_archivo = secrets.token_hex(4).upper()
+ 
+            nombre_visualizacion = construir_nombre_archivo(
+                rol=rol,
+                no_aviso=aviso_limpio,
+                tipo="V",
+                extension=ext_original,
+                fecha_str=fecha_actual,
+                hash_corto=hash_archivo,
+            )
+            nombre_original = fs.save(nombre_visualizacion, archivo)
             miniatura_guardada = None
             nota_miniatura = None
-
+ 
             if es_posible_imagen(archivo):
-                thumbs_dir.mkdir(parents=True,exist_ok=True)
-                archivo.seek(0)
-
+                thumbs_dir.mkdir(parents=True, exist_ok=True)
+                if hasattr(archivo, "seek"):  # [CAMBIO]
+                    archivo.seek(0)
+ 
                 try:
                     spec = MiniaturaSpec(source=archivo)
                     imagen_procesada = spec.generate()
                     contenido_thumb = imagen_procesada.read()
-
-                    nombre_base = Path(nombre_original).stem
+ 
+                    nombre_thumb_base = construir_nombre_archivo(
+                        rol=rol,
+                        no_aviso=aviso_limpio,
+                        tipo="T",
+                        extension=".jpg",
+                        fecha_str=fecha_actual,
+                        hash_corto=hash_archivo,
+                    )
                     nombre_thumb = fs_thumbs.save(
-                        f"{nombre_base}_thumb.jpg",
-                        ContentFile(contenido_thumb))
-
-                    miniatura_guardada = f"thumbs/{nombre_thumb}"
-
+                        nombre_thumb_base,
+                        ContentFile(contenido_thumb),
+                    )
+                    miniatura_guardada = f"{aviso_limpio}/thumbs/{nombre_thumb}"  # [CAMBIO]
                 except UnidentifiedImageError:
                     nota_miniatura = "No se pudo generar miniatura, archivo no reconocido como imagen valida"
                 except Exception as exc:
-                    nota_miniatura= f"Error al generar miniatura: {exc}"
-
-                item= {
-                    "original": nombre_original,
-                    "miniatura" : miniatura_guardada,
-                }
-
-                if nota_miniatura:
-                    item["nota_miniatura"] = nota_miniatura
-
-                guardados.append(item)
-
+                    nota_miniatura = f"Error al generar miniatura: {exc}"
+ 
+            item = {
+                "carpeta": aviso_limpio,  # [CAMBIO]
+                "original": f"{aviso_limpio}/{nombre_original}",  # [CAMBIO]
+                "miniatura": miniatura_guardada,
+            }
+            if nota_miniatura:
+                item["nota_miniatura"] = nota_miniatura
+            guardados.append(item)
+ 
         return Response(
-            {"guardados": guardados},
+            {
+                "carpeta_raiz": str(DESTINO_ARCHIVOS.resolve()),  # [CAMBIO]
+                "carpeta_aviso": str(carpeta_aviso),  # [CAMBIO]
+                "guardados": guardados,
+            },
             status=status.HTTP_201_CREATED,
         )
-
-# class AlertaViewSet(viewsets.ModelViewSet):
-#     queryset = Alerta.objects.all().order_by('-fecha_creacion')
-#     serializer_class = AlertaSerializer
-#     # permission_classes = [IsAuthenticated]
-
-
-#     def list(self, request):
-#         # Paso 6 del usuario: Django le pide los datos a FastAPI
-#         try:
-#             # Asumiendo que FastAPI corre en el puerto 8000 y Django en el 8001 (o viceversa)
-#             fastapi_response = requests.get("http://127.0.0.1:8001/catalogos/Nvo_aviso")
-#             datos_de_fastapi = fastapi_response.jsson()
-#         except requests.exceptions.RequestException:
-#             return Response({"error": "No se pudo comunicar con FastAPI"}, status=503)
-
-#         # Paso 3: Django le regresa los datos a React
-#         return Response(datos_de_fastapi)
-
+ 
+    # [CAMBIO] Nuevo endpoint: lista solo archivos y miniaturas del <no_aviso>
+    @action(detail=False, methods=["get"], url_path=r"archivos/(?P<no_aviso>[^/]+)")
+    def archivos_aviso(self, request, no_aviso=None):
+        try:
+            aviso_limpio, carpeta_aviso = _resolver_carpeta_aviso(no_aviso)
+        except ValueError as exc:
+            return Response({"error": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+ 
+        if not carpeta_aviso.exists():
+            return Response(
+                {"no_aviso": aviso_limpio, "total": 0, "archivos": []},
+                status=status.HTTP_200_OK,
+            )
+ 
+        thumbs_dir = (carpeta_aviso / "thumbs").resolve()
+        thumbs_por_hash = {}
+        if thumbs_dir.exists():
+            for thumb in thumbs_dir.iterdir():
+                if thumb.is_file():
+                    partes = thumb.stem.split("_")
+                    if len(partes) >= 2:
+                        clave = partes[-2].upper()
+                        thumbs_por_hash[clave] = f"{aviso_limpio}/thumbs/{thumb.name}"
+ 
+        archivos = []
+        for entry in sorted(carpeta_aviso.iterdir(), key=lambda p: p.name.lower()):
+            if not entry.is_file():
+                continue
+ 
+            partes = entry.stem.split("_")
+            clave_hash = partes[-2].upper() if len(partes) >= 2 else None
+            es_imagen = entry.suffix.lower() in EXTENSIONES_IMAGEN
+ 
+            archivos.append({
+                "nombre": entry.name,
+                "tipo": "imagen" if es_imagen else "documento",
+                "extension": entry.suffix.lower(),
+                "tamano_bytes": entry.stat().st_size,
+                "ruta_relativa": f"{aviso_limpio}/{entry.name}",
+                "miniatura": thumbs_por_hash.get(clave_hash) if es_imagen else None,
+            })
+ 
+        return Response({
+            "no_aviso": aviso_limpio,
+            "total": len(archivos),
+            "archivos": archivos,
+        })
+ 
+    # [CAMBIO] Nuevo endpoint: descarga/muestra un archivo o su miniatura dentro del <no_aviso>
+    @action(
+        detail=False,
+        methods=["get"],
+        url_path=r"archivos/(?P<no_aviso>[^/]+)/(?P<nombre_archivo>[^/]+)",
+    )
+    def descargar_archivo_aviso(self, request, no_aviso=None, nombre_archivo=None):
+        try:
+            _, carpeta_aviso = _resolver_carpeta_aviso(no_aviso)
+        except ValueError as exc:
+            return Response({"error": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+ 
+        es_thumb = request.query_params.get("thumb") in {"1", "true", "True"}
+        base_dir = (carpeta_aviso / "thumbs") if es_thumb else carpeta_aviso
+ 
+        nombre_seguro = Path(nombre_archivo).name
+        archivo_objetivo = (base_dir / nombre_seguro).resolve()
+ 
+        if base_dir.resolve() not in archivo_objetivo.parents or not archivo_objetivo.is_file():
+            raise Http404("Archivo no encontrado para este aviso.")
+ 
+        return FileResponse(
+            open(archivo_objetivo, "rb"),
+            as_attachment=False,
+            filename=archivo_objetivo.name,
+        )

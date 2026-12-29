@@ -19,7 +19,7 @@ import {
 } from "react-zoom-pan-pinch";
 import { RotateCw, ZoomIn, ZoomOut, RotateCcw } from "lucide-react";
 
-const API_URL = "http://localhost:8001/api/avisos/subir_archivos/";
+const API_URL = "http://localhost:8000/api/avisos/subir_archivos/";
 
 function getCookie(name) {
   const match = document.cookie.match(new RegExp(`(^| )${name}=([^;]+)`));
@@ -106,6 +106,8 @@ export const ProbarSubFile = ({
 
     const formData = new FormData();
     formData.append("carpeta", "pruebas_avisos"); //Carpeta logica de prueba
+    formData.append("rol", "AN"); // <--- Agrego esto para pruebas
+    formData.append("no_aviso", "5"); // <--Agregas el número/ folio de aviso para la prueba 
     archivos.forEach((file) => {
       formData.append("archivos", file);
     });
