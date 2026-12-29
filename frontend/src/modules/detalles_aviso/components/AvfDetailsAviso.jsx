@@ -38,7 +38,7 @@ export const DetailsAviso = ({ avisoId }) => {
   // console.log(perfil?.perfil);
   console.log(rol);
 
-  const perfilAduana = 2;
+  const perfilAduana = 1;
   const [openModalAviso, setOpenModalAviso] = useState(false);
 
   const areasOpList = [

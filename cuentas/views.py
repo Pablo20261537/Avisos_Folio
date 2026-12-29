@@ -13,6 +13,7 @@ from rest_framework import status, viewsets
 #from inertia import render
 
 EXTENSIONES_IMAGEN = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".tif", ".tiff", ".jfif"}
+EXTENSIONES_REPORTE = {".pdf", ".xls", ".xlsx", ".csv", ".doc", ".docx", ".ppt", ".pptx", ".txt"}
 ROLES_VALIDOS = {"AD", "AN"}
 TIPOS_ARCHIVO = {"V", "T", "R"}
 
@@ -51,6 +52,26 @@ def construir_nombre_archivo(
     return f"{rol_limpio}_{aviso_limpio}_AvisosF_{fecha_final}_{token}_{tipo_limpio}{ext}"
 
 
+def resolver_tipo_principal(archivo, tipo_solicitado: str = "") -> str:
+    tipo_limpio = str(tipo_solicitado or "").strip().upper()
+    if tipo_limpio in {"V", "R"}:
+        return tipo_limpio
+
+    content_type = (getattr(archivo, "content_type", "") or "").lower()
+    ext = Path(archivo.name).suffix.lower()
+
+    if content_type.startswith("image/") or ext in EXTENSIONES_IMAGEN:
+        return "V"
+    if ext in EXTENSIONES_REPORTE or content_type in {
+        "application/pdf",
+        "application/vnd.ms-excel",
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "text/csv",
+    }:
+        return "R"
+    return "V"
+
+
 @api_view(['POST'])
 @permission_classes([AllowAny])
 def api_login(request):
@@ -82,7 +103,6 @@ def api_dashboard(request):
     })
 
 
-from rest_framework import viewsets
 from .models import Alerta
 from .serializers import AlertaSerializer
 from imagekit import ImageSpec
@@ -107,7 +127,6 @@ class AlertaViewSet(viewsets.ModelViewSet):
     queryset = Alerta.objects.all().order_by('-fecha_creacion')
     serializer_class = AlertaSerializer
 
-    # Método auxiliar para no repetir código de conexión a FastAPI
     def _llamar_fastapi(self, endpoint):
         try:
             fastapi_response = requests.get(f"http://127.0.0.1:8001/catalogos/{endpoint}")
@@ -116,12 +135,10 @@ class AlertaViewSet(viewsets.ModelViewSet):
             return Response({"error": "No se pudo comunicar con FastAPI"}, status=503)
 
     def list(self, request):
-        # Llama al auxiliar apuntando a Nvo_aviso
         return self._llamar_fastapi("Nvo_aviso")
 
     @action(detail=False, methods=['get'], url_path='usuarios_area/(?P<id_area>[0-9]+)')
     def usuarios_x_area(self, request, id_area=None):
-        # Llama al auxiliar apuntando a usuarios_x_area
         endpoint = f"usuarios_area/{id_area}"
         return self._llamar_fastapi(endpoint)
 
@@ -135,7 +152,7 @@ class AlertaViewSet(viewsets.ModelViewSet):
         endpoint = f"alertas_aduana/{clave_aduana_3}"
         return self._llamar_fastapi(endpoint)
 
-    #¨###POST
+    # POST
     @action(detail=False, methods=['post'], url_path='subir_archivos')
     def subir_archivos(self, request):
         archivos = request.FILES.getlist('archivos')
@@ -147,6 +164,7 @@ class AlertaViewSet(viewsets.ModelViewSet):
 
         rol = request.data.get("rol", "")
         no_aviso = request.data.get("no_aviso", "")
+        tipo_request = request.data.get("tipo", "")
 
         try:
             construir_nombre_archivo(
@@ -173,20 +191,21 @@ class AlertaViewSet(viewsets.ModelViewSet):
         for archivo in archivos:
             ext_original = Path(archivo.name).suffix.lower()
             hash_archivo = secrets.token_hex(4).upper()
+            tipo_principal = resolver_tipo_principal(archivo, tipo_request)
 
-            nombre_visualizacion = construir_nombre_archivo(
+            nombre_archivo = construir_nombre_archivo(
                 rol=rol,
                 no_aviso=no_aviso,
-                tipo="V",
+                tipo=tipo_principal,
                 extension=ext_original,
                 fecha_str=fecha_actual,
                 hash_corto=hash_archivo,
             )
-            nombre_original = fs.save(nombre_visualizacion, archivo)
+            nombre_original = fs.save(nombre_archivo, archivo)
             miniatura_guardada = None
             nota_miniatura = None
 
-            if es_posible_imagen(archivo):
+            if tipo_principal == "V" and es_posible_imagen(archivo):
                 thumbs_dir.mkdir(parents=True, exist_ok=True)
                 archivo.seek(0)
 
@@ -216,6 +235,7 @@ class AlertaViewSet(viewsets.ModelViewSet):
                     nota_miniatura = f"Error al generar miniatura: {exc}"
 
             item = {
+                "tipo": tipo_principal,
                 "original": nombre_original,
                 "miniatura": miniatura_guardada,
             }

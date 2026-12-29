@@ -72,11 +72,11 @@ function Sidebar({ collapsed, currentView, onNavigate }) {
                 SIA
               </div>
               <span className="font-extrabold text-white text-sm tracking-wide">
-                ALERTAS SIA
+                AVISOS FOLIO SIA 
               </span>
             </div>
-            <p className="text-[9px] text-amber-200/90 font-semibold tracking-tight uppercase mt-1 leading-tight">
-              SISTEMA DE INCIDENCIAS Y ALERTAS
+            <p className="text-[9px] text-amber-200/90 font-semibold tracking-tight uppercase mt-1 leading-tight text-center">
+              SISTEMA DE AVISOS FOLIO
             </p>
           </div>
         ) : (
